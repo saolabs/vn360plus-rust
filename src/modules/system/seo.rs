@@ -13,7 +13,7 @@ const LIMIT: u64 = 5000;
 pub async fn robots(request: Request) -> Response {
     let origin = request.origin();
     let body = format!(
-        "User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /tin-nhan\nDisallow: /cai-dat-blog\nDisallow: /_saola/\n\nSitemap: {}/sitemap.xml\n",
+        "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /tin-nhan\nDisallow: /cai-dat-blog\nDisallow: /_saola/\n\nSitemap: {}/sitemap.xml\n",
         origin.trim_end_matches('/')
     );
     (StatusCode::OK, body).into_response().with_header("content-type", "text/plain; charset=utf-8")

@@ -17,7 +17,7 @@ async fn robots_va_sitemap_chi_lo_bai_cong_khai(app: Application) -> laravel::Re
     robots.assert_ok();
     assert!(robots.header("content-type").unwrap().starts_with("text/plain"));
     let t = robots.text();
-    assert!(t.contains("Sitemap: http://localhost/sitemap.xml") && t.contains("Disallow: /admin") && t.contains("Disallow: /tin-nhan"), "{t}");
+    assert!(t.contains("Allow: /") && t.contains("Sitemap: http://localhost/sitemap.xml") && t.contains("Disallow: /admin") && t.contains("Disallow: /tin-nhan"), "{t}");
 
     let map = app.get("/sitemap.xml").await;
     map.assert_ok();
