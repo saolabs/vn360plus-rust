@@ -9,5 +9,13 @@ use crate::models::User;
 
 pub async fn index(Authenticated(user): Authenticated<User>, request: Request) -> laravel::Result<Response> {
     let title = format!("Tin nhắn — {}", saola::site_name().await);
-    saola::render_hybrid_page(&request, "web", "web.modules.chat.index", &title, json!({}), Some(&user)).await
+    saola::render_hybrid_page(
+        &request,
+        "web",
+        "web.modules.chat.index",
+        &title,
+        json!({}),
+        Some(&user),
+    )
+    .await
 }

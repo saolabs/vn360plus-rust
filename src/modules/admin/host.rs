@@ -13,25 +13,71 @@ use crate::models::User;
 #[derive(Clone, Copy, Default)]
 pub struct VnAdmin;
 
-const fn item(key: &'static str, title_key: &'static str, url: &'static str, icon: &'static str, module: &'static [&'static str]) -> MenuEntry {
-    MenuEntry { key, title_key, url, icon, module }
+const fn item(
+    key: &'static str,
+    title_key: &'static str,
+    url: &'static str,
+    icon: &'static str,
+    module: &'static [&'static str],
+) -> MenuEntry {
+    MenuEntry {
+        key,
+        title_key,
+        url,
+        icon,
+        module,
+    }
 }
 
 /// Menu của VN360Plus, theo thứ tự hiển thị (mục «Cài đặt» do gói thêm từ [`SETTINGS`]).
 const MENU: [MenuEntry; 9] = [
     item("users", "admin.users.title", "/admin/users", "users", &["users"]),
     item("posts", "admin.posts.title", "/admin/posts", "file-text", &["posts"]),
-    item("comments", "admin.comments.title", "/admin/comments", "message-circle", &["comments"]),
+    item(
+        "comments",
+        "admin.comments.title",
+        "/admin/comments",
+        "message-circle",
+        &["comments"],
+    ),
     item("reports", "admin.reports.title", "/admin/reports", "flag", &["reports"]),
-    item("community", "admin.community.title", "/admin/community", "star", &["community"]),
-    item("feedback", "admin.feedback.title", "/admin/feedback", "mail", &["feedback"]),
+    item(
+        "community",
+        "admin.community.title",
+        "/admin/community",
+        "star",
+        &["community"],
+    ),
+    item(
+        "feedback",
+        "admin.feedback.title",
+        "/admin/feedback",
+        "mail",
+        &["feedback"],
+    ),
     item("roles", "admin.roles.title", "/admin/roles", "shield", &["roles"]),
     item("media", "admin.media.title", "/admin/media", "media", &["media"]),
-    item("languages", "admin.languages.title", "/admin/languages", "language", &["languages"]),
+    item(
+        "languages",
+        "admin.languages.title",
+        "/admin/languages",
+        "language",
+        &["languages"],
+    ),
 ];
 
-const fn group(group: &'static str, category: &'static str, category_title_key: &'static str, module: &'static str) -> SettingsEntry {
-    SettingsEntry { group, category, category_title_key, module }
+const fn group(
+    group: &'static str,
+    category: &'static str,
+    category_title_key: &'static str,
+    module: &'static str,
+) -> SettingsEntry {
+    SettingsEntry {
+        group,
+        category,
+        category_title_key,
+        module,
+    }
 }
 
 const GENERAL: &str = "admin.settings.categories.general";
@@ -100,11 +146,30 @@ impl AdminHost for VnAdmin {
 
     async fn locales(&self) -> laravel::Result<Locales> {
         let state = saola_admin::language::state().await.unwrap_or(Value::Null);
-        let list = saola_admin::language::ui_locales().await.into_iter().filter_map(|l| Some((l["code"].as_str()?.to_owned(), l["name"].as_str().unwrap_or_default().to_owned()))).collect();
-        Ok(Locales { default: state["uiDefault"].as_str().unwrap_or("vi").to_owned(), list })
+        let list = saola_admin::language::ui_locales()
+            .await
+            .into_iter()
+            .filter_map(|l| {
+                Some((
+                    l["code"].as_str()?.to_owned(),
+                    l["name"].as_str().unwrap_or_default().to_owned(),
+                ))
+            })
+            .collect();
+        Ok(Locales {
+            default: state["uiDefault"].as_str().unwrap_or("vi").to_owned(),
+            list,
+        })
     }
 
-    async fn render(&self, request: &Request, user: &User, view: &str, title: &str, data: Value) -> laravel::Result<Response> {
+    async fn render(
+        &self,
+        request: &Request,
+        user: &User,
+        view: &str,
+        title: &str,
+        data: Value,
+    ) -> laravel::Result<Response> {
         saola::render_hybrid_page(request, "admin", view, title, data, Some(user)).await
     }
 
@@ -148,7 +213,12 @@ impl AdminHost for VnAdmin {
         super::resource::source_options(field).await
     }
 
-    async fn record_values(&self, def: &saola_admin::manager::Def, row: &serde_json::Map<String, Value>, id: laravel::str::Uuid) -> laravel::Result<serde_json::Map<String, Value>> {
+    async fn record_values(
+        &self,
+        def: &saola_admin::manager::Def,
+        row: &serde_json::Map<String, Value>,
+        id: laravel::str::Uuid,
+    ) -> laravel::Result<serde_json::Map<String, Value>> {
         super::resource::values_of(def, row, id).await
     }
 
@@ -156,11 +226,22 @@ impl AdminHost for VnAdmin {
         super::resource::permissions_matrix(selected, locale).await
     }
 
-    async fn row_details(&self, def: &saola_admin::manager::Def, ids: &[laravel::str::Uuid], ctx: &saola_admin::manager::RowDetailCtx) -> laravel::Result<std::collections::BTreeMap<String, Value>> {
+    async fn row_details(
+        &self,
+        def: &saola_admin::manager::Def,
+        ids: &[laravel::str::Uuid],
+        ctx: &saola_admin::manager::RowDetailCtx,
+    ) -> laravel::Result<std::collections::BTreeMap<String, Value>> {
         super::resource::row_details(def, ids, ctx).await
     }
 
-    async fn save_record(&self, def: &saola_admin::manager::Def, user: &User, id: Option<laravel::str::Uuid>, values: &serde_json::Map<String, Value>) -> laravel::Result<laravel::str::Uuid> {
+    async fn save_record(
+        &self,
+        def: &saola_admin::manager::Def,
+        user: &User,
+        id: Option<laravel::str::Uuid>,
+        values: &serde_json::Map<String, Value>,
+    ) -> laravel::Result<laravel::str::Uuid> {
         super::resource::save(def, user, id, values).await
     }
 

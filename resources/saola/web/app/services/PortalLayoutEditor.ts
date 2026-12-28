@@ -227,7 +227,11 @@ class PortalLayoutEditorManager {
             });
 
             moveColBtn?.addEventListener('click', () => {
-                const activeCols = PRESET_META[canvas.dataset.layoutPreset || '3col_narrow_wide_narrow'] || ['col_left', 'col_main', 'col_right'];
+                const activeCols = PRESET_META[canvas.dataset.layoutPreset || '3col_narrow_wide_narrow'] || [
+                    'col_left',
+                    'col_main',
+                    'col_right',
+                ];
                 const currentZone = mod.closest<HTMLElement>('[data-portal-zone]')?.dataset.portalZone || 'col_main';
                 const idx = activeCols.indexOf(currentZone);
                 const nextZone = activeCols[(idx + 1) % activeCols.length];
@@ -239,9 +243,14 @@ class PortalLayoutEditorManager {
             });
 
             // biểu tượng là <span role="button">: Enter/Space cũng kích hoạt như nút
-            [toggleTitleBtn, toggleVisBtn].forEach((el) => el?.addEventListener('keydown', (ev) => {
-                if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); el.click(); }
-            }));
+            [toggleTitleBtn, toggleVisBtn].forEach((el) =>
+                el?.addEventListener('keydown', (ev) => {
+                    if (ev.key === 'Enter' || ev.key === ' ') {
+                        ev.preventDefault();
+                        el.click();
+                    }
+                }),
+            );
 
             toggleTitleBtn?.addEventListener('click', () => {
                 const hidden = mod.dataset.hideTitle === '1';
@@ -303,7 +312,9 @@ class PortalLayoutEditorManager {
                 ev.preventDefault();
                 zoneEl.classList.remove('is-drop-over');
 
-                const dragged = canvas.querySelector<HTMLElement>(`.y360-portal-module[data-module-key="${this.dragKey}"]`);
+                const dragged = canvas.querySelector<HTMLElement>(
+                    `.y360-portal-module[data-module-key="${this.dragKey}"]`,
+                );
                 if (!dragged) return;
 
                 const afterEl = this.findDropAfterElement(zoneEl, ev.clientY);

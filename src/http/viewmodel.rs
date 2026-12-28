@@ -112,7 +112,10 @@ pub fn groups_topic(detail: &Value) -> Value {
     if let Some(map) = head.as_object_mut() {
         map.insert("body_html".into(), text_html(&s(detail, "body")).into());
         map.insert("can_delete".into(), flag(detail, "can_delete").into());
-        map.insert("time_label".into(), time_label(topic.get("created_at").unwrap_or(&Value::Null)).into());
+        map.insert(
+            "time_label".into(),
+            time_label(topic.get("created_at").unwrap_or(&Value::Null)).into(),
+        );
     }
     let replies: Vec<Value> = items(detail.get("replies"))
         .iter()
@@ -189,7 +192,11 @@ pub fn local_datetime_to_timestamp(raw: &str) -> Option<Timestamp> {
     if raw.is_empty() {
         return None;
     }
-    let text = if raw.len() == 16 { format!("{raw}:00") } else { raw.to_owned() };
+    let text = if raw.len() == 16 {
+        format!("{raw}:00")
+    } else {
+        raw.to_owned()
+    };
     let civil: laravel::time::civil::DateTime = text.parse().ok()?;
     civil.in_tz(DISPLAY_TZ).ok().map(|zoned| zoned.timestamp())
 }

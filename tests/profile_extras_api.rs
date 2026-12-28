@@ -30,9 +30,7 @@ fn bearer(token: &str) -> String {
 }
 
 #[laravel::test]
-async fn saves_favourite_lists_and_exposes_only_non_empty_ones(
-    app: Application,
-) -> laravel::Result<()> {
+async fn saves_favourite_lists_and_exposes_only_non_empty_ones(app: Application) -> laravel::Result<()> {
     let (token, user_id) = register_user(&app, "hoa_list", "Hoa").await;
 
     // All four types are editable, with default titles
@@ -102,7 +100,16 @@ async fn saves_favourite_lists_and_exposes_only_non_empty_ones(
 
     // Chat-only token cannot touch profile extensions
     let chat_token = app
-        .scope(async || TokenStore::create_token(TOKENABLE_TYPE, user_id.parse::<laravel::str::Uuid>().unwrap(), "buzz", &["chat"], None).await)
+        .scope(async || {
+            TokenStore::create_token(
+                TOKENABLE_TYPE,
+                user_id.parse::<laravel::str::Uuid>().unwrap(),
+                "buzz",
+                &["chat"],
+                None,
+            )
+            .await
+        })
         .await?
         .plain_text_token;
     app.get("/api/profile/me/lists")
@@ -114,9 +121,7 @@ async fn saves_favourite_lists_and_exposes_only_non_empty_ones(
 }
 
 #[laravel::test]
-async fn friends_write_testimonials_that_show_only_after_approval(
-    app: Application,
-) -> laravel::Result<()> {
+async fn friends_write_testimonials_that_show_only_after_approval(app: Application) -> laravel::Result<()> {
     let (owner_token, owner_id) = register_user(&app, "chu_nha", "Chủ Nhà").await;
     let (friend_token, friend_id) = register_user(&app, "ban_than", "Bạn Thân").await;
     let (stranger_token, _) = register_user(&app, "nguoi_la", "Người Lạ").await;
@@ -144,9 +149,7 @@ async fn friends_write_testimonials_that_show_only_after_approval(
         .header("authorization", bearer(&friend_token))
         .json(json!({ "content": "Người bạn tuyệt vời nhất!" }))
         .await;
-    written
-        .assert_created()
-        .assert_json_path("data.approved", false);
+    written.assert_created().assert_json_path("data.approved", false);
     let testimonial_id = written.json()["data"]["id"].as_str().unwrap().to_owned();
 
     app.get("/api/profile/chu_nha/testimonials")
@@ -232,9 +235,7 @@ async fn friends_write_testimonials_that_show_only_after_approval(
 }
 
 #[laravel::test]
-async fn records_recent_visitors_with_throttling_and_block_filtering(
-    app: Application,
-) -> laravel::Result<()> {
+async fn records_recent_visitors_with_throttling_and_block_filtering(app: Application) -> laravel::Result<()> {
     let (owner_token, _) = register_user(&app, "nha_an", "An").await;
     let (binh_token, _) = register_user(&app, "khach_binh", "Bình").await;
     let (chi_token, _) = register_user(&app, "khach_chi", "Chi").await;

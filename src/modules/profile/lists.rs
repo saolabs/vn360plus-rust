@@ -49,10 +49,7 @@ impl ListService {
     }
 
     async fn rows(&self, user_id: Uuid) -> laravel::Result<BTreeMap<String, UserList>> {
-        let rows = UserList::query()
-            .filter(col("user_id").eq(user_id))
-            .get()
-            .await?;
+        let rows = UserList::query().filter(col("user_id").eq(user_id)).get().await?;
         Ok(rows.into_iter().map(|l| (l.kind.clone(), l)).collect())
     }
 
@@ -102,7 +99,10 @@ impl ListService {
         for (kind, value) in map {
             let field = format!("lists.{kind}");
             let Some(fallback_title) = default_title(kind) else {
-                return Err(fail(&field, "Loại danh sách không hợp lệ (books, movies, music, other)."));
+                return Err(fail(
+                    &field,
+                    "Loại danh sách không hợp lệ (books, movies, music, other).",
+                ));
             };
             let input: ListInput = serde_json::from_value(value.clone())
                 .map_err(|_| fail(&field, "Danh sách không đúng định dạng { title, items }."))?;

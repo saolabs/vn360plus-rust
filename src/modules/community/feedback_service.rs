@@ -8,7 +8,12 @@ use laravel::validation::InvalidInput;
 
 use crate::models::User;
 
-pub const CATEGORIES: [(&str, &str); 4] = [("feedback", "Góp ý chung"), ("idea", "Đề xuất tính năng"), ("bug", "Báo lỗi"), ("contact", "Liên hệ khác")];
+pub const CATEGORIES: [(&str, &str); 4] = [
+    ("feedback", "Góp ý chung"),
+    ("idea", "Đề xuất tính năng"),
+    ("bug", "Báo lỗi"),
+    ("contact", "Liên hệ khác"),
+];
 pub const STATUSES: [&str; 4] = ["new", "read", "resolved", "spam"];
 
 fn fail(field: &str, message: &str) -> laravel::Error {
@@ -31,7 +36,11 @@ pub async fn submit(n: NewFeedback<'_>) -> laravel::Result<Uuid> {
     if subject.is_empty() || message.chars().count() < 10 {
         return Err(fail("message", "Nội dung góp ý cần ít nhất 10 ký tự."));
     }
-    let category = n.category.map(str::trim).filter(|c| !c.is_empty()).unwrap_or("feedback");
+    let category = n
+        .category
+        .map(str::trim)
+        .filter(|c| !c.is_empty())
+        .unwrap_or("feedback");
     if !CATEGORIES.iter().any(|(v, _)| *v == category) {
         return Err(fail("category", "Loại góp ý không hợp lệ."));
     }
@@ -46,27 +55,27 @@ pub async fn submit(n: NewFeedback<'_>) -> laravel::Result<Uuid> {
     if name.is_empty() {
         return Err(fail("name", "Vui lòng cho biết tên của bạn."));
     }
-    let valid_email = email.split_once('@').is_some_and(|(local, domain)| !local.is_empty() && domain.contains('.') && !email.contains(' '));
+    let valid_email = email
+        .split_once('@')
+        .is_some_and(|(local, domain)| !local.is_empty() && domain.contains('.') && !email.contains(' '));
     if !valid_email {
         return Err(fail("email", "Vui lòng nhập email hợp lệ để chúng tôi phản hồi."));
     }
     let now = laravel::now();
     let id = laravel::str::uuid7();
     db::table("feedback")
-        .insert(
-            values! {
-                id: id,
-                user_id: n.user.map(|u| u.id),
-                name: name.as_str(),
-                email: email.as_str(),
-                category: category,
-                subject: subject,
-                message: message,
-                status: "new",
-                created_at: &now,
-                updated_at: &now,
-            },
-        )
+        .insert(values! {
+            id: id,
+            user_id: n.user.map(|u| u.id),
+            name: name.as_str(),
+            email: email.as_str(),
+            category: category,
+            subject: subject,
+            message: message,
+            status: "new",
+            created_at: &now,
+            updated_at: &now,
+        })
         .await?;
     Ok(id)
 }
@@ -77,7 +86,10 @@ pub async fn set_status(id: Uuid, status: &str) -> laravel::Result<()> {
         return Err(fail("status", "Trạng thái không hợp lệ."));
     }
     let now = laravel::now();
-    db::table("feedback").filter(col("id").eq(id)).update(values! { status: status, updated_at: &now }).await?;
+    db::table("feedback")
+        .filter(col("id").eq(id))
+        .update(values! { status: status, updated_at: &now })
+        .await?;
     Ok(())
 }
 
@@ -97,7 +109,16 @@ pub async fn find(id: Uuid) -> laravel::Result<Option<FeedbackRecord>> {
         .filter(col("id").eq(id))
         .first::<(String, String, String, String, String, String)>()
         .await?;
-    Ok(row.map(|(name, email, category, subject, message, status)| FeedbackRecord { name, email, category, subject, message, status }))
+    Ok(
+        row.map(|(name, email, category, subject, message, status)| FeedbackRecord {
+            name,
+            email,
+            category,
+            subject,
+            message,
+            status,
+        }),
+    )
 }
 
 /// Nội dung đầy đủ và giờ gửi (múi giờ Việt Nam) của nhiều góp ý, để hộp chi tiết trong danh sách admin.
@@ -111,7 +132,18 @@ pub async fn bodies(ids: Vec<Uuid>) -> laravel::Result<BTreeMap<Uuid, (String, S
     if ids.is_empty() {
         return Ok(BTreeMap::new());
     }
-    let at = db::raw!(laravel::db::sqlx::AssertSqlSafe("to_char(created_at AT TIME ZONE 'Asia/Ho_Chi_Minh', 'DD/MM/YYYY HH24:MI')".to_owned())).alias("at");
-    let rows = db::table("feedback").select(vec![db::raw!(laravel::db::sqlx::AssertSqlSafe("id".to_owned())).alias("id"), db::raw!(laravel::db::sqlx::AssertSqlSafe("message".to_owned())).alias("message"), at]).filter(col("id").is_in(ids)).get::<Row>().await?;
+    let at = db::raw!(laravel::db::sqlx::AssertSqlSafe(
+        "to_char(created_at AT TIME ZONE 'Asia/Ho_Chi_Minh', 'DD/MM/YYYY HH24:MI')".to_owned()
+    ))
+    .alias("at");
+    let rows = db::table("feedback")
+        .select(vec![
+            db::raw!(laravel::db::sqlx::AssertSqlSafe("id".to_owned())).alias("id"),
+            db::raw!(laravel::db::sqlx::AssertSqlSafe("message".to_owned())).alias("message"),
+            at,
+        ])
+        .filter(col("id").is_in(ids))
+        .get::<Row>()
+        .await?;
     Ok(rows.into_iter().map(|r| (r.id, (r.message, r.at))).collect())
 }

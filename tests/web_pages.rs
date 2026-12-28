@@ -68,10 +68,7 @@ async fn community_groups_reviews_and_search_web_pages_serve_html_and_envelopes(
         .assert_json_path("view", "web.modules.community.groups")
         .assert_json_count_at("data.groups", 1);
 
-    let g_res = app
-        .get("/nhom/hoi-nhiep-anh")
-        .header("x-saola-client", "2")
-        .await;
+    let g_res = app.get("/nhom/hoi-nhiep-anh").header("x-saola-client", "2").await;
     g_res
         .assert_ok()
         .assert_json_path("view", "web.modules.community.group")
@@ -172,9 +169,7 @@ async fn member_portal_guestbook_and_album_web_routes_work_and_respect_route_pri
 }
 
 #[laravel::test]
-async fn newly_registered_user_lands_on_portal_and_uses_member_web_pages(
-    app: Application,
-) -> laravel::Result<()> {
+async fn newly_registered_user_lands_on_portal_and_uses_member_web_pages(app: Application) -> laravel::Result<()> {
     // 1. Unauthenticated guests cannot open member-only web pages
     for path in ["/viet-bai", "/cai-dat", "/cai-dat-blog", "/ban-be"] {
         app.get(path)
@@ -322,7 +317,10 @@ async fn dia_chi_cu_u_chuyen_vinh_vien(app: Application) {
     assert_eq!(res.header("location"), Some("/thao_vy/blog/1001-chieu"));
     let res = app.get("/u/thao_vy/album?album=da-nang").await;
     assert_eq!(res.header("location"), Some("/thao_vy/album?album=da-nang"));
-    assert_eq!(app.get("/u//evil.example/x").await.header("location"), Some("/evil.example/x"));
+    assert_eq!(
+        app.get("/u//evil.example/x").await.header("location"),
+        Some("/evil.example/x")
+    );
 }
 
 #[laravel::test]
@@ -335,16 +333,29 @@ async fn bot_gui_accept_tuy_y_nhan_html_chi_client_json_nhan_phong_bi(app: Appli
             None => req.await,
         };
         res.assert_ok();
-        assert!(res.header("content-type").unwrap_or_default().starts_with("text/html"), "{accept:?}");
+        assert!(
+            res.header("content-type").unwrap_or_default().starts_with("text/html"),
+            "{accept:?}"
+        );
     }
     let json = app.get("/gioi-thieu").header("accept", "application/json").await;
     json.assert_ok();
-    assert!(json.header("content-type").unwrap_or_default().starts_with("application/json"));
+    assert!(
+        json.header("content-type")
+            .unwrap_or_default()
+            .starts_with("application/json")
+    );
 }
 
 #[laravel::test]
 async fn tep_o_goc_public_khong_bi_route_ten_blog_che(app: Application) {
-    for path in ["/favicon.ico", "/favicon.svg", "/apple-touch-icon.png", "/install.sh", "/install.ps1"] {
+    for path in [
+        "/favicon.ico",
+        "/favicon.svg",
+        "/apple-touch-icon.png",
+        "/install.sh",
+        "/install.ps1",
+    ] {
         app.get(path).await.assert_ok();
     }
     let trang = app.get("/gioi-thieu").header("accept", "text/html").await;

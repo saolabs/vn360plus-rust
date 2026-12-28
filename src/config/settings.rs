@@ -27,7 +27,10 @@ pub fn registry() -> Result<SettingsRegistry, SettingsError> {
     registry.register(SettingsGroup::new(
         "system",
         1,
-        [("maintenance_mode", SettingsField::new(FieldKind::Boolean, false)), ("maintenance_message", message)],
+        [
+            ("maintenance_mode", SettingsField::new(FieldKind::Boolean, false)),
+            ("maintenance_message", message),
+        ],
     )?)?;
     registry.register(crate::modules::system::mail::group()?)?;
     register_site(&mut registry)?;

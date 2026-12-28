@@ -36,7 +36,9 @@ pub async fn test(Authenticated(user): Authenticated<User>, request: Request) ->
         .and_then(|b| serde_json::from_slice::<Value>(b).ok())
         .and_then(|v| v.get("recipient").and_then(Value::as_str).map(|r| r.trim().to_owned()))
         .filter(|r| valid_email(r));
-    let Some(recipient) = recipient else { return Ok(notice(StatusCode::UNPROCESSABLE_ENTITY, "admin.mail.test_invalid")) };
+    let Some(recipient) = recipient else {
+        return Ok(notice(StatusCode::UNPROCESSABLE_ENTITY, "admin.mail.test_invalid"));
+    };
     Ok(match send_test(&recipient).await {
         TestOutcome::Sent => notice(StatusCode::OK, "admin.mail.test_sent"),
         TestOutcome::Unavailable => notice(StatusCode::UNPROCESSABLE_ENTITY, "admin.mail.test_unavailable"),

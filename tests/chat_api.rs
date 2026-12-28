@@ -118,8 +118,7 @@ async fn issues_chat_token_enforces_throttle_and_revokes_it(app: Application) ->
     // Token with non-chat ability is rejected with 403
     let other_token = app
         .scope(async || {
-            TokenStore::create_token("App\\Modules\\User\\Models\\User", an.id, "khac", &["doc"], None)
-                .await
+            TokenStore::create_token("App\\Modules\\User\\Models\\User", an.id, "khac", &["doc"], None).await
         })
         .await?
         .plain_text_token;
@@ -308,8 +307,7 @@ async fn keeps_chat_images_private_to_the_two_friends(app: Application) -> larav
         .assert_ok();
 
     // Unfriending closes image access
-    app.scope(async || db::table("friendships").delete().await)
-        .await?;
+    app.scope(async || db::table("friendships").delete().await).await?;
     app.get(&image_url)
         .header("authorization", format!("Bearer {binh_token}"))
         .await
@@ -354,9 +352,7 @@ async fn limits_how_many_chat_images_one_member_sends(app: Application) -> larav
 }
 
 #[laravel::test]
-async fn lets_friends_exchange_messages_and_buzz_once_per_client_id(
-    app: Application,
-) -> laravel::Result<()> {
+async fn lets_friends_exchange_messages_and_buzz_once_per_client_id(app: Application) -> laravel::Result<()> {
     let (an, binh, _) = app.scope(seed_users_and_friendship).await?;
     let broadcasts = broadcast::fake();
     let an_token = login_token(&app, "an", "mat-khau-an", "test").await;
@@ -391,16 +387,11 @@ async fn lets_friends_exchange_messages_and_buzz_once_per_client_id(
         .await
         .assert_status(422);
 
-    let total = app
-        .scope(async || ChatMessage::query().count().await)
-        .await?;
+    let total = app.scope(async || ChatMessage::query().count().await).await?;
     assert_eq!(total, 2);
 
     broadcasts.assert_broadcasted_times::<ChatMessageSent>(2);
-    let expected_channels = vec![
-        format!("private-chat.{}", binh.id),
-        format!("private-chat.{}", an.id),
-    ];
+    let expected_channels = vec![format!("private-chat.{}", binh.id), format!("private-chat.{}", an.id)];
     broadcasts.assert_broadcasted_where::<ChatMessageSent>(|event| {
         event.channels == expected_channels && event.name == "message.sent"
     });
@@ -464,9 +455,7 @@ async fn lets_friends_exchange_messages_and_buzz_once_per_client_id(
 }
 
 #[laravel::test]
-async fn never_opens_a_conversation_with_a_stranger_and_unfriending_closes_it(
-    app: Application,
-) -> laravel::Result<()> {
+async fn never_opens_a_conversation_with_a_stranger_and_unfriending_closes_it(app: Application) -> laravel::Result<()> {
     app.scope(seed_users_and_friendship).await?;
     let la_token = login_token(&app, "nguoi_la", "mat-khau-la", "test").await;
 
@@ -487,8 +476,7 @@ async fn never_opens_a_conversation_with_a_stranger_and_unfriending_closes_it(
         .assert_ok()
         .assert_json_count_at("data", 0);
 
-    app.scope(async || db::table("friendships").delete().await)
-        .await?;
+    app.scope(async || db::table("friendships").delete().await).await?;
 
     let an_token = login_token(&app, "an", "mat-khau-an", "test").await;
     app.get("/api/chat/friends/binh/messages")
@@ -496,9 +484,7 @@ async fn never_opens_a_conversation_with_a_stranger_and_unfriending_closes_it(
         .await
         .assert_not_found();
 
-    let count = app
-        .scope(async || ChatMessage::query().count().await)
-        .await?;
+    let count = app.scope(async || ChatMessage::query().count().await).await?;
     assert_eq!(count, 0);
 
     // Multi-context RouteIndex registered routes from ChatModule automatically
@@ -523,8 +509,7 @@ async fn never_opens_a_conversation_with_a_stranger_and_unfriending_closes_it(
 }
 
 #[tokio::test]
-async fn signs_the_private_socket_channel_only_for_its_owner_with_a_chat_token()
--> laravel::Result<()> {
+async fn signs_the_private_socket_channel_only_for_its_owner_with_a_chat_token() -> laravel::Result<()> {
     let app = app::testing::configure()
         .with_envs([
             ("BROADCAST_CONNECTION", "reverb"),
@@ -575,8 +560,7 @@ async fn signs_the_private_socket_channel_only_for_its_owner_with_a_chat_token()
     // Non-chat token -> 403
     let read_only = app
         .scope(async || {
-            TokenStore::create_token("App\\Modules\\User\\Models\\User", an.id, "khac", &["doc"], None)
-                .await
+            TokenStore::create_token("App\\Modules\\User\\Models\\User", an.id, "khac", &["doc"], None).await
         })
         .await?
         .plain_text_token;
@@ -651,10 +635,7 @@ async fn resolves_profile_preferences_and_cache_presence_without_bloating_user(
         .assert_json_path("data.0.name", "Bình Nguyễn")
         .assert_json_path("data.0.status", "Online cả ngày!")
         .assert_json_path("data.0.online", true);
-    let avatar_url = friends_res.json()["data"][0]["avatar_url"]
-        .as_str()
-        .unwrap()
-        .to_owned();
+    let avatar_url = friends_res.json()["data"][0]["avatar_url"].as_str().unwrap().to_owned();
     assert!(avatar_url.ends_with("/storage/avatars/binh.webp"));
     assert_eq!(ProfileService::avatar_url(None), UserProfile::DEFAULT_AVATAR);
 

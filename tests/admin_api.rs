@@ -25,10 +25,8 @@ async fn register_user(app: &Application, username: &str, email: &str, password:
 async fn admin_settings_roles_permissions_and_subject_assignments_work_on_postgres(
     app: Application,
 ) -> laravel::Result<()> {
-    let (super_token, super_id) =
-        register_user(&app, "super_admin", "super@example.com", "mat-khau-123").await;
-    let (scoped_token, scoped_id) =
-        register_user(&app, "display_reader", "display@example.com", "mat-khau-123").await;
+    let (super_token, super_id) = register_user(&app, "super_admin", "super@example.com", "mat-khau-123").await;
+    let (scoped_token, scoped_id) = register_user(&app, "display_reader", "display@example.com", "mat-khau-123").await;
     let (regular_token, regular_id) =
         register_user(&app, "regular_member", "regular@example.com", "mat-khau-123").await;
 
@@ -65,12 +63,7 @@ async fn admin_settings_roles_permissions_and_subject_assignments_work_on_postgr
             super_role.id,
             "admin",
             &["roles"],
-            &[
-                Operation::Read,
-                Operation::Create,
-                Operation::Update,
-                Operation::Delete,
-            ],
+            &[Operation::Read, Operation::Create, Operation::Update, Operation::Delete],
         )
         .await?;
         mgr.grant_permissions(
@@ -94,10 +87,8 @@ async fn admin_settings_roles_permissions_and_subject_assignments_work_on_postgr
 
         let super_user = User::find_or_fail(super_id.parse::<laravel::str::Uuid>().unwrap()).await?;
         let scoped_user = User::find_or_fail(scoped_id.parse::<laravel::str::Uuid>().unwrap()).await?;
-        mgr.assign_roles(&super_user, &[RoleRef::from(&super_role)])
-            .await?;
-        mgr.assign_roles(&scoped_user, &[RoleRef::from(&scoped_role)])
-            .await?;
+        mgr.assign_roles(&super_user, &[RoleRef::from(&super_role)]).await?;
+        mgr.assign_roles(&scoped_user, &[RoleRef::from(&scoped_role)]).await?;
         Ok::<_, laravel::Error>(())
     })
     .await?;
@@ -188,13 +179,17 @@ async fn admin_settings_roles_permissions_and_subject_assignments_work_on_postgr
     let admin_access_id = perms
         .iter()
         .find(|p| p["module_path"] == json!([]) && p["operation"] == "access")
-        .unwrap()["id"].as_str().unwrap().to_owned();
+        .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
     let display_read_id = perms
         .iter()
-        .find(|p| {
-            p["module_path"] == json!(["settings", "system-display"]) && p["operation"] == "read"
-        })
-        .unwrap()["id"].as_str().unwrap().to_owned();
+        .find(|p| p["module_path"] == json!(["settings", "system-display"]) && p["operation"] == "read")
+        .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
 
     let created_role = app
         .post("/api/admin/roles")

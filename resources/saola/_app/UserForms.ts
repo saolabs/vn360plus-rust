@@ -5,8 +5,10 @@ export async function submitUserForm(event: Event, destination: string): Promise
     if (!(form instanceof HTMLFormElement)) return 'Form unavailable.';
     try {
         const response = await fetch(form.action, {
-            method: 'POST', credentials: 'same-origin',
-            headers: { Accept: 'application/json' }, body: new FormData(form),
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { Accept: 'application/json' },
+            body: new FormData(form),
         });
         const result = await response.json();
         if (!response.ok) {

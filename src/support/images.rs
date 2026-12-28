@@ -43,10 +43,7 @@ fn is_animated(raw: &[u8], format: ImageFormat) -> bool {
     match format {
         ImageFormat::Gif => true,
         ImageFormat::WebP => {
-            raw.len() > 20
-                && &raw[0..4] == b"RIFF"
-                && &raw[8..16] == b"WEBPVP8X"
-                && (raw[20] & 2) != 0
+            raw.len() > 20 && &raw[0..4] == b"RIFF" && &raw[8..16] == b"WEBPVP8X" && (raw[20] & 2) != 0
         }
         ImageFormat::Png => find_bytes(raw, b"IDAT")
             .and_then(|idat| find_bytes(&raw[..idat], b"acTL"))
@@ -72,10 +69,10 @@ pub async fn store_bytes(
         return Err(fail(field, format!("Ảnh tối đa {} MB.", MAX_BYTES / 1024 / 1024)));
     }
 
-    let format = image::guess_format(raw)
-        .map_err(|_| fail(field, "Tệp ảnh không hợp lệ (chỉ hỗ trợ PNG, JPEG, GIF, WebP)."))?;
-    let (orig_mime, orig_ext) = format_meta(format)
-        .ok_or_else(|| fail(field, "Tệp ảnh không hợp lệ (chỉ hỗ trợ PNG, JPEG, GIF, WebP)."))?;
+    let format =
+        image::guess_format(raw).map_err(|_| fail(field, "Tệp ảnh không hợp lệ (chỉ hỗ trợ PNG, JPEG, GIF, WebP)."))?;
+    let (orig_mime, orig_ext) =
+        format_meta(format).ok_or_else(|| fail(field, "Tệp ảnh không hợp lệ (chỉ hỗ trợ PNG, JPEG, GIF, WebP)."))?;
 
     let (width, height) = ImageReader::with_format(Cursor::new(raw), format)
         .into_dimensions()
@@ -95,10 +92,7 @@ pub async fn store_bytes(
         if raw.len() > MAX_ANIMATED_BYTES {
             return Err(fail(
                 field,
-                format!(
-                    "Ảnh động tối đa {} MB.",
-                    MAX_ANIMATED_BYTES / 1024 / 1024
-                ),
+                format!("Ảnh động tối đa {} MB.", MAX_ANIMATED_BYTES / 1024 / 1024),
             ));
         }
         (raw.to_vec(), orig_mime, width, height, orig_ext)
@@ -119,10 +113,7 @@ pub async fn store_bytes(
             .write_to(&mut Cursor::new(&mut webp), ImageFormat::WebP)
             .is_ok();
 
-        if !encoded_ok
-            || webp.is_empty()
-            || (format != ImageFormat::Jpeg && !was_resized && webp.len() >= raw.len())
-        {
+        if !encoded_ok || webp.is_empty() || (format != ImageFormat::Jpeg && !was_resized && webp.len() >= raw.len()) {
             (raw.to_vec(), orig_mime, width, height, orig_ext)
         } else {
             (webp, "image/webp", pw, ph, "webp")
@@ -140,9 +131,7 @@ pub async fn store_bytes(
     let size = output.len();
     let sha256 = hex::encode(Sha256::digest(&output));
 
-    laravel::storage::disk(disk_name)?
-        .put(&path, output)
-        .await?;
+    laravel::storage::disk(disk_name)?.put(&path, output).await?;
 
     Ok(StoredImage {
         path,

@@ -35,9 +35,7 @@ async fn make_friends(app: &Application, token_a: &str, username_b: &str, token_
 }
 
 #[laravel::test]
-async fn blog_folders_posts_sanitization_and_tags_crud_flow(
-    app: Application,
-) -> laravel::Result<()> {
+async fn blog_folders_posts_sanitization_and_tags_crud_flow(app: Application) -> laravel::Result<()> {
     let (owner_token, _owner_id) = register_user(&app, "ha_chi", "hachi@example.com").await;
     let (other_token, _other_id) = register_user(&app, "minh_anh", "minhanh@example.com").await;
 
@@ -211,24 +209,45 @@ async fn post_url_is_slug_only_unique_per_blog_and_kept_on_edit(app: Application
         if let Some(slug) = slug {
             body["slug"] = json!(slug);
         }
-        app.put(format!("/api/blog/posts/{second_id}")).header("authorization", format!("Bearer {token}")).json(body)
+        app.put(format!("/api/blog/posts/{second_id}"))
+            .header("authorization", format!("Bearer {token}"))
+            .json(body)
     };
     put(None).await.assert_ok().assert_json_path("data.slug", "ngay-mua-2");
     put(Some("ngay-mua")).await.assert_unprocessable();
-    put(Some("Mưa chiều thứ Bảy")).await.assert_ok().assert_json_path("data.slug", "mua-chieu-thu-bay");
+    put(Some("Mưa chiều thứ Bảy"))
+        .await
+        .assert_ok()
+        .assert_json_path("data.slug", "mua-chieu-thu-bay");
 
     // URL cũ (slug trước đây, dạng {id}-{slug} của bản trước) → 301 về URL chuẩn, giữ query
     for old in ["ngay-mua-2?trang=2".to_owned(), format!("{second_id}-ngay-mua?trang=2")] {
         let moved = app.get(format!("/ha_chi/blog/{old}")).await;
         assert_eq!(moved.status().as_u16(), 301, "{old}");
-        assert_eq!(moved.header("location").unwrap(), "/ha_chi/blog/mua-chieu-thu-bay?trang=2");
+        assert_eq!(
+            moved.header("location").unwrap(),
+            "/ha_chi/blog/mua-chieu-thu-bay?trang=2"
+        );
     }
-    app.get("/ha_chi/blog/mua-chieu-thu-bay").header("accept", "application/json").await.assert_ok().assert_json_path("data.post.id", second_id.as_str());
+    app.get("/ha_chi/blog/mua-chieu-thu-bay")
+        .header("accept", "application/json")
+        .await
+        .assert_ok()
+        .assert_json_path("data.post.id", second_id.as_str());
 
     // đổi lại slug cũ: không còn chuyển hướng vòng
     put(Some("ngay-mua-2")).await.assert_ok();
-    app.get("/ha_chi/blog/ngay-mua-2").header("accept", "application/json").await.assert_ok();
-    assert_eq!(app.get("/ha_chi/blog/mua-chieu-thu-bay").await.header("location").unwrap(), "/ha_chi/blog/ngay-mua-2");
+    app.get("/ha_chi/blog/ngay-mua-2")
+        .header("accept", "application/json")
+        .await
+        .assert_ok();
+    assert_eq!(
+        app.get("/ha_chi/blog/mua-chieu-thu-bay")
+            .await
+            .header("location")
+            .unwrap(),
+        "/ha_chi/blog/ngay-mua-2"
+    );
 
     // bài mới trùng tên với slug đã nhường: lấy lại slug, bài cũ không còn bị chuyển hướng tới
     let third = app
@@ -246,9 +265,7 @@ async fn post_url_is_slug_only_unique_per_blog_and_kept_on_edit(app: Application
 }
 
 #[laravel::test]
-async fn comments_enforce_visibility_threading_allow_comments_and_blocks(
-    app: Application,
-) -> laravel::Result<()> {
+async fn comments_enforce_visibility_threading_allow_comments_and_blocks(app: Application) -> laravel::Result<()> {
     let (owner_token, _owner_id) = register_user(&app, "chu_blog", "chublog@example.com").await;
     let (friend_token, _friend_id) = register_user(&app, "ban_than", "banthan@example.com").await;
     let (stranger_token, _stranger_id) = register_user(&app, "nguoi_la", "nguoila@example.com").await;
@@ -398,9 +415,7 @@ async fn comments_enforce_visibility_threading_allow_comments_and_blocks(
 }
 
 #[laravel::test]
-async fn guestbook_enforces_private_entries_blocks_and_deletion(
-    app: Application,
-) -> laravel::Result<()> {
+async fn guestbook_enforces_private_entries_blocks_and_deletion(app: Application) -> laravel::Result<()> {
     let (owner_token, _) = register_user(&app, "chu_nha", "chunha@example.com").await;
     let (guest_author_token, _) = register_user(&app, "khach_viet", "khach@example.com").await;
     let (other_token, _) = register_user(&app, "nguoi_xem", "nguoixem@example.com").await;

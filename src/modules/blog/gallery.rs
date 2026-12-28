@@ -18,18 +18,51 @@ const MAX_CSS_BYTES: usize = 32768;
 
 /// Mẫu trong kho: `(mã, nội dung CSS có đầu chú thích name/desc/colors)`.
 const FILES: &[(&str, &str)] = &[
-    ("bien-xanh", include_str!("../../../resources/data/themes-gallery/bien-xanh.css")),
-    ("dem-day-sao", include_str!("../../../resources/data/themes-gallery/dem-day-sao.css")),
-    ("giay-o-ly", include_str!("../../../resources/data/themes-gallery/giay-o-ly.css")),
-    ("hoa-anh-dao", include_str!("../../../resources/data/themes-gallery/hoa-anh-dao.css")),
-    ("hoang-hon", include_str!("../../../resources/data/themes-gallery/hoang-hon.css")),
-    ("keo-ngot", include_str!("../../../resources/data/themes-gallery/keo-ngot.css")),
+    (
+        "bien-xanh",
+        include_str!("../../../resources/data/themes-gallery/bien-xanh.css"),
+    ),
+    (
+        "dem-day-sao",
+        include_str!("../../../resources/data/themes-gallery/dem-day-sao.css"),
+    ),
+    (
+        "giay-o-ly",
+        include_str!("../../../resources/data/themes-gallery/giay-o-ly.css"),
+    ),
+    (
+        "hoa-anh-dao",
+        include_str!("../../../resources/data/themes-gallery/hoa-anh-dao.css"),
+    ),
+    (
+        "hoang-hon",
+        include_str!("../../../resources/data/themes-gallery/hoang-hon.css"),
+    ),
+    (
+        "keo-ngot",
+        include_str!("../../../resources/data/themes-gallery/keo-ngot.css"),
+    ),
     ("neon", include_str!("../../../resources/data/themes-gallery/neon.css")),
-    ("nhat-ky-cu", include_str!("../../../resources/data/themes-gallery/nhat-ky-cu.css")),
-    ("quan-ca-phe", include_str!("../../../resources/data/themes-gallery/quan-ca-phe.css")),
-    ("rung-la", include_str!("../../../resources/data/themes-gallery/rung-la.css")),
-    ("toi-gian", include_str!("../../../resources/data/themes-gallery/toi-gian.css")),
-    ("yahoo-co-dien", include_str!("../../../resources/data/themes-gallery/yahoo-co-dien.css")),
+    (
+        "nhat-ky-cu",
+        include_str!("../../../resources/data/themes-gallery/nhat-ky-cu.css"),
+    ),
+    (
+        "quan-ca-phe",
+        include_str!("../../../resources/data/themes-gallery/quan-ca-phe.css"),
+    ),
+    (
+        "rung-la",
+        include_str!("../../../resources/data/themes-gallery/rung-la.css"),
+    ),
+    (
+        "toi-gian",
+        include_str!("../../../resources/data/themes-gallery/toi-gian.css"),
+    ),
+    (
+        "yahoo-co-dien",
+        include_str!("../../../resources/data/themes-gallery/yahoo-co-dien.css"),
+    ),
 ];
 
 pub struct Theme {
@@ -54,7 +87,11 @@ pub fn all() -> Vec<Theme> {
             slug: (*slug).to_owned(),
             name: header(raw, "name").unwrap_or_else(|| (*slug).to_owned()),
             desc: header(raw, "desc").unwrap_or_default(),
-            colors: header(raw, "colors").unwrap_or_else(|| "#ffffff,#dddddd,#0000bb".into()).split(',').map(|c| c.trim().to_owned()).collect(),
+            colors: header(raw, "colors")
+                .unwrap_or_else(|| "#ffffff,#dddddd,#0000bb".into())
+                .split(',')
+                .map(|c| c.trim().to_owned())
+                .collect(),
             css: (*raw).to_owned(),
         })
         .collect()
@@ -79,9 +116,17 @@ pub fn previewing(mode: Option<&str>, theme: Option<&str>, session: Option<&Sess
     }
     if key == DRAFT {
         let css = session.and_then(|s| s.get::<String>(SESSION_KEY)).unwrap_or_default();
-        return (!css.is_empty()).then(|| Preview { slug: DRAFT.into(), name: "CSS của bạn".into(), css });
+        return (!css.is_empty()).then(|| Preview {
+            slug: DRAFT.into(),
+            name: "CSS của bạn".into(),
+            css,
+        });
     }
-    all().into_iter().find(|t| t.slug == key).map(|t| Preview { slug: t.slug, name: t.name, css: t.css })
+    all().into_iter().find(|t| t.slug == key).map(|t| Preview {
+        slug: t.slug,
+        name: t.name,
+        css: t.css,
+    })
 }
 
 /// CSS đã kiểm duyệt và khóa vào đúng blog (cộng cảnh báo của bộ lọc).
@@ -102,10 +147,16 @@ pub fn preview_theme_css(preview: &Preview, blog: &Blog) -> String {
 /// Phần bổ sung cho dữ liệu trang blog khi đang xem thử: giao diện, `css_url` riêng và khung `preview`.
 pub fn apply_to_page(data: &mut serde_json::Map<String, Value>, preview: &Preview, blog: &Blog) {
     let (_, warnings) = compile(preview, blog);
-    let stamp = preview.css.bytes().fold(0u32, |h, b| h.wrapping_mul(31).wrapping_add(u32::from(b)));
+    let stamp = preview
+        .css
+        .bytes()
+        .fold(0u32, |h, b| h.wrapping_mul(31).wrapping_add(u32::from(b)));
     data.insert("pageTheme".into(), json!("classic"));
     if let Some(b) = data.get_mut("blog").and_then(Value::as_object_mut) {
-        b.insert("css_url".into(), json!(format!("/{}/theme.css?{}&t={stamp}", blog.slug, query(&preview.slug))));
+        b.insert(
+            "css_url".into(),
+            json!(format!("/{}/theme.css?{}&t={stamp}", blog.slug, query(&preview.slug))),
+        );
     }
     data.insert("preview".into(), json!({ "name": preview.name, "css": preview.css, "warnings": warnings.into_iter().take(8).collect::<Vec<_>>() }));
 }
@@ -134,9 +185,21 @@ pub async fn show(auth: Auth<User>, request: Request) -> laravel::Result<Respons
             })
         })
         .collect();
-    let draft = request.session().ok().and_then(|s| s.get::<String>(SESSION_KEY)).unwrap_or_default();
+    let draft = request
+        .session()
+        .ok()
+        .and_then(|s| s.get::<String>(SESSION_KEY))
+        .unwrap_or_default();
     let data = json!({ "hasBlog": user.is_some(), "themes": themes, "draftCss": draft });
-    saola::render_hybrid_page(&request, "web", "web.modules.blog.gallery", "Kho giao diện", data, user.as_ref()).await
+    saola::render_hybrid_page(
+        &request,
+        "web",
+        "web.modules.blog.gallery",
+        "Kho giao diện",
+        data,
+        user.as_ref(),
+    )
+    .await
 }
 
 #[laravel::input]
@@ -150,13 +213,21 @@ pub struct DraftInput {
 }
 
 /// Lưu CSS dán vào session của người xem rồi mở blog của họ ở chế độ xem thử.
-pub async fn preview_draft(Authenticated(user): Authenticated<User>, session: Session, Valid(input): Valid<DraftInput>) -> laravel::Result<Response> {
+pub async fn preview_draft(
+    Authenticated(user): Authenticated<User>,
+    session: Session,
+    Valid(input): Valid<DraftInput>,
+) -> laravel::Result<Response> {
     let css = input.css.or(input.raw_custom_css).unwrap_or_default();
     if css.trim().is_empty() {
-        return Err(laravel::validation::InvalidInput::new().with("css", "Vui lòng dán CSS muốn xem thử.").into());
+        return Err(laravel::validation::InvalidInput::new()
+            .with("css", "Vui lòng dán CSS muốn xem thử.")
+            .into());
     }
     if css.len() > MAX_CSS_BYTES {
-        return Err(laravel::validation::InvalidInput::new().with("css", "CSS tối đa 32 KB.").into());
+        return Err(laravel::validation::InvalidInput::new()
+            .with("css", "CSS tối đa 32 KB.")
+            .into());
     }
     session.put(SESSION_KEY, &css);
     let slug = write_service::ensure_blog_for_user(&user).await?.slug;
@@ -173,7 +244,11 @@ const GUIDE_MD: &str = include_str!("../../../resources/docs/huong-dan-css.md");
 
 fn safe_link(url: &str) -> bool {
     let u = url.trim().to_ascii_lowercase();
-    u.starts_with('/') || u.starts_with('#') || u.starts_with("http://") || u.starts_with("https://") || u.starts_with("mailto:")
+    u.starts_with('/')
+        || u.starts_with('#')
+        || u.starts_with("http://")
+        || u.starts_with("https://")
+        || u.starts_with("mailto:")
 }
 
 /// Markdown → HTML: HTML thô bị loại, liên kết lạ (`javascript:`…) bị vô hiệu, mỗi đoạn mã có nút Sao chép riêng
@@ -227,7 +302,15 @@ fn guide_html() -> &'static str {
 
 pub async fn css_guide(auth: Auth<User>, request: Request) -> laravel::Result<Response> {
     let user = auth.user().await?;
-    saola::render_hybrid_page(&request, "web", "web.modules.blog.css-guide", "Hướng dẫn thiết kế blog", json!({ "guideHtml": guide_html() }), user.as_ref()).await
+    saola::render_hybrid_page(
+        &request,
+        "web",
+        "web.modules.blog.css-guide",
+        "Hướng dẫn thiết kế blog",
+        json!({ "guideHtml": guide_html() }),
+        user.as_ref(),
+    )
+    .await
 }
 
 pub async fn css_guide_download() -> Response {

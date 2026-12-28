@@ -11,6 +11,13 @@ pub fn ui_locale(request: &Request) -> String {
 }
 
 /// Dựng một trang quản trị: khung + dữ liệu riêng của trang, view `admin.pages.<page_view>`.
-pub async fn page(request: &Request, user: &User, current: &str, page_view: &str, title_key: &str, data: Value) -> laravel::Result<Response> {
+pub async fn page(
+    request: &Request,
+    user: &User,
+    current: &str,
+    page_view: &str,
+    title_key: &str,
+    data: Value,
+) -> laravel::Result<Response> {
     saola_admin::panel::page(&VnAdmin, request, user, current, page_view, title_key, data).await
 }

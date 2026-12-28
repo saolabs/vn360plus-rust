@@ -19,9 +19,7 @@ impl BlockService {
 
     pub async fn block(&self, me_id: Uuid, other_id: Uuid) -> laravel::Result<()> {
         if me_id == other_id {
-            return Err(InvalidInput::new()
-                .with("username", "Không thể tự chặn mình.")
-                .into());
+            return Err(InvalidInput::new().with("username", "Không thể tự chặn mình.").into());
         }
 
         db::transaction(async move |tx| {

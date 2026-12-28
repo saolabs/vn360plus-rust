@@ -67,7 +67,13 @@ pub fn chrome(snapshot: &PortalSnapshotDto, viewer: Option<&User>, page_context:
 
 /// Token giao diện của blog (phông, hoạ tiết…) từ phần người dùng đã chỉnh; không có thì dùng mặc định.
 fn token(snapshot: &PortalSnapshotDto, key: &str, default: &str) -> String {
-    snapshot.theme.design_tokens.get(key).and_then(Value::as_str).unwrap_or(default).to_owned()
+    snapshot
+        .theme
+        .design_tokens
+        .get(key)
+        .and_then(Value::as_str)
+        .unwrap_or(default)
+        .to_owned()
 }
 
 fn tag_links(tags: &[Tag]) -> Vec<Value> {
@@ -75,12 +81,20 @@ fn tag_links(tags: &[Tag]) -> Vec<Value> {
 }
 
 /// Dòng bài trong danh sách (`blog/index`).
-pub fn post_rows(posts: &[LinkedPost], folders: &[FolderCount], tags: &std::collections::HashMap<Uuid, Vec<Tag>>) -> Vec<Value> {
+pub fn post_rows(
+    posts: &[LinkedPost],
+    folders: &[FolderCount],
+    tags: &std::collections::HashMap<Uuid, Vec<Tag>>,
+) -> Vec<Value> {
     posts
         .iter()
         .map(|linked| {
             let p = &linked.post;
-            let folder = p.folder_id.and_then(|id| folders.iter().find(|f| f.id == id)).map(|f| f.name.clone()).unwrap_or_default();
+            let folder = p
+                .folder_id
+                .and_then(|id| folders.iter().find(|f| f.id == id))
+                .map(|f| f.name.clone())
+                .unwrap_or_default();
             json!({
                 "id": p.id, "title": p.title, "url": linked.url,
                 "is_highlighted": p.is_highlighted,
@@ -145,7 +159,11 @@ pub fn pagination(page: &Value) -> Value {
 
 /// Nhãn gạch đầu dòng "đang lọc" của danh sách.
 pub fn active_filters(folder: &str, tag: &str, month: &str, q: &str, folders: &[FolderCount]) -> Value {
-    let folder_name = folders.iter().find(|f| f.slug == folder).map(|f| f.name.clone()).unwrap_or_default();
+    let folder_name = folders
+        .iter()
+        .find(|f| f.slug == folder)
+        .map(|f| f.name.clone())
+        .unwrap_or_default();
     json!({ "activeTag": tag, "activeFolder": folder_name, "activeMonth": month, "activeQuery": q })
 }
 
@@ -162,7 +180,11 @@ pub fn latest_blast(blast: Option<&Value>) -> Value {
 }
 
 /// Như [`post_rows`] nhưng từ JSON của một trang phân trang (`data` = các `LinkedPost` đã tuần tự hoá).
-pub fn post_rows_from_page(page: &Value, folders: &[FolderCount], tags: &std::collections::HashMap<Uuid, Vec<Tag>>) -> Vec<Value> {
+pub fn post_rows_from_page(
+    page: &Value,
+    folders: &[FolderCount],
+    tags: &std::collections::HashMap<Uuid, Vec<Tag>>,
+) -> Vec<Value> {
     page.get("data")
         .and_then(Value::as_array)
         .map(|rows| {

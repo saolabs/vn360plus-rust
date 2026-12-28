@@ -11,9 +11,7 @@ async fn send_test_email(
     console: &mut Console,
 ) -> laravel::Result<()> {
     if saola_kit::smtp::env_mailer(app.config()) != "smtp" {
-        return Err(laravel::Error::msg(
-            "Set MAIL_MAILER=smtp before running mail:smoke.",
-        ));
+        return Err(laravel::Error::msg("Set MAIL_MAILER=smtp before running mail:smoke."));
     }
 
     mail::to(recipient.as_str())

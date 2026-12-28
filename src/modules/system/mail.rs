@@ -10,7 +10,14 @@ pub const GROUP: &str = "mail";
 
 pub fn group() -> Result<SettingsGroup, SettingsError> {
     let text = |max| SettingsField::new(FieldKind::Text { max_length: max }, "");
-    let select = |default: &str, options: &[&str]| SettingsField::new(FieldKind::Select { options: options.iter().map(|o| (*o).to_owned()).collect() }, default);
+    let select = |default: &str, options: &[&str]| {
+        SettingsField::new(
+            FieldKind::Select {
+                options: options.iter().map(|o| (*o).to_owned()).collect(),
+            },
+            default,
+        )
+    };
     SettingsGroup::new(
         GROUP,
         1,
@@ -18,9 +25,15 @@ pub fn group() -> Result<SettingsGroup, SettingsError> {
             ("driver", select("env", &["env", "smtp", "log"])),
             ("encryption", select("ssl", &["ssl", "tls"])),
             ("host", text(253)),
-            ("port", SettingsField::new(FieldKind::Integer { min: 1, max: 65_535 }, 465)),
+            (
+                "port",
+                SettingsField::new(FieldKind::Integer { min: 1, max: 65_535 }, 465),
+            ),
             ("username", text(255)),
-            ("password", SettingsField::new(FieldKind::Secret { max_length: 512 }, "")),
+            (
+                "password",
+                SettingsField::new(FieldKind::Secret { max_length: 512 }, ""),
+            ),
             ("from_address", text(254)),
             ("from_name", text(100)),
         ],
@@ -40,7 +53,10 @@ fn valid_host(host: &str) -> bool {
 }
 
 pub fn valid_email(address: &str) -> bool {
-    address.len() <= 254 && address.split_once('@').is_some_and(|(local, domain)| !local.is_empty() && valid_host(domain) && !address.contains(char::is_whitespace))
+    address.len() <= 254
+        && address.split_once('@').is_some_and(|(local, domain)| {
+            !local.is_empty() && valid_host(domain) && !address.contains(char::is_whitespace)
+        })
 }
 
 /// Chế độ gửi theo cài đặt đã lưu. Cấu hình SMTP thiếu/sai (host, địa chỉ gửi) thì rơi về log như bản PHP; lỗi đọc DB thì theo `.env`.
@@ -52,7 +68,10 @@ async fn read_mode() -> laravel::Result<MailMode> {
     let registry = laravel::resolve::<SettingsRegistry>().await?;
     let store = laravel::resolve::<SettingsStore>().await?;
     let group = registry.get(GROUP).map_err(|e| laravel::Error::msg(e.to_string()))?;
-    let v = store.values(group, None, false).await.map_err(|e| laravel::Error::msg(e.to_string()))?;
+    let v = store
+        .values(group, None, false)
+        .await
+        .map_err(|e| laravel::Error::msg(e.to_string()))?;
     let s = |k: &str| v.get(k).and_then(Value::as_str).unwrap_or_default().trim().to_owned();
     Ok(match s("driver").as_str() {
         "log" => MailMode::Log,
@@ -64,8 +83,15 @@ async fn read_mode() -> laravel::Result<MailMode> {
             let password = v.get("password").and_then(Value::as_str).unwrap_or_default().to_owned();
             MailMode::Smtp(SmtpSettings {
                 host,
-                port: v.get("port").and_then(Value::as_i64).and_then(|p| u16::try_from(p).ok()),
-                tls: if s("encryption") == "tls" { SmtpTls::StartTls } else { SmtpTls::Implicit },
+                port: v
+                    .get("port")
+                    .and_then(Value::as_i64)
+                    .and_then(|p| u16::try_from(p).ok()),
+                tls: if s("encryption") == "tls" {
+                    SmtpTls::StartTls
+                } else {
+                    SmtpTls::Implicit
+                },
                 username: Some(s("username")).filter(|u| !u.is_empty()),
                 password: Some(password).filter(|p| !p.is_empty()),
                 from: Some((from, s("from_name"))),
@@ -86,10 +112,19 @@ pub enum TestOutcome {
 /// Gửi một thư thử bằng cấu hình đang lưu. Lý do lỗi thật chỉ ghi log, không trả ra ngoài.
 pub async fn send_test(recipient: &str) -> TestOutcome {
     let mode = mode().await;
-    if matches!(mode, MailMode::Log) || (matches!(mode, MailMode::Env) && saola_kit::smtp::env_mailer(&laravel::config()) != "smtp") {
+    if matches!(mode, MailMode::Log)
+        || (matches!(mode, MailMode::Env) && saola_kit::smtp::env_mailer(&laravel::config()) != "smtp")
+    {
         return TestOutcome::Unavailable;
     }
-    match mail::to(recipient).send(Message::new().subject("VN360Plus SMTP test").text("This is a test email from the VN360Plus admin.")).await {
+    match mail::to(recipient)
+        .send(
+            Message::new()
+                .subject("VN360Plus SMTP test")
+                .text("This is a test email from the VN360Plus admin."),
+        )
+        .await
+    {
         Ok(_) => TestOutcome::Sent,
         Err(error) => {
             tracing::warn!(%error, "mail test failed");

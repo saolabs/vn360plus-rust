@@ -3,9 +3,7 @@ use saola_admin::settings::{SettingsPatch, SettingsRegistry, SettingsStore};
 use serde_json::json;
 
 #[laravel::test]
-async fn app_settings_are_versioned_and_embed_code_is_private(
-    app: Application,
-) -> laravel::Result<()> {
+async fn app_settings_are_versioned_and_embed_code_is_private(app: Application) -> laravel::Result<()> {
     let registry = app.resolve::<SettingsRegistry>().await;
     let store = app.resolve::<SettingsStore>().await;
     let display = registry.get("system-display").unwrap();

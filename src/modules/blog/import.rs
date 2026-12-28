@@ -22,9 +22,10 @@ fn uuidize(rows: &mut [Value]) {
         let Some(map) = row.as_object_mut() else { continue };
         for (key, value) in map.iter_mut() {
             if (key == "id" || key.ends_with("_id"))
-                && let Some(n) = value.as_u64() {
-                    *value = Value::String(legacy_uuid(n).to_string());
-                }
+                && let Some(n) = value.as_u64()
+            {
+                *value = Value::String(legacy_uuid(n).to_string());
+            }
         }
     }
 }

@@ -29,7 +29,10 @@ if (typeof window !== 'undefined') {
 const compiled = import.meta.glob('./saola/*/views/**/*.ts', { eager: true, import: 'default' }) as Record<string, any>;
 const registry: Record<string, any> = Object.fromEntries(
     Object.entries(compiled).map(([path, view]) => [
-        path.replace(/^\.\/saola\/([^/]+)\/views\//, '$1/').replace(/\.ts$/, '').replaceAll('/', '.'),
+        path
+            .replace(/^\.\/saola\/([^/]+)\/views\//, '$1/')
+            .replace(/\.ts$/, '')
+            .replaceAll('/', '.'),
         view,
     ]),
 );

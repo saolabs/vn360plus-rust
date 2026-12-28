@@ -225,9 +225,7 @@ async fn album_crud_visibility_circles_and_blocks(app: Application) -> laravel::
 }
 
 #[laravel::test]
-async fn asset_upload_conversion_private_serving_move_and_album_delete_guard(
-    app: Application,
-) -> laravel::Result<()> {
+async fn asset_upload_conversion_private_serving_move_and_album_delete_guard(app: Application) -> laravel::Result<()> {
     let local_disk = storage::fake("local")?;
     let public_disk = storage::fake("public")?;
 
@@ -256,10 +254,7 @@ async fn asset_upload_conversion_private_serving_move_and_album_delete_guard(
         .header("authorization", format!("Bearer {owner_token}"))
         .header("accept", "application/json")
         .attach("file", Attachment::from_data(large_jpg, "trip.jpg"))
-        .form([
-            ("album_id", album_id.to_string()),
-            ("caption", "Hoàng hôn".to_owned()),
-        ])
+        .form([("album_id", album_id.to_string()), ("caption", "Hoàng hôn".to_owned())])
         .await;
     upload_res
         .assert_created()
@@ -375,9 +370,7 @@ async fn asset_upload_conversion_private_serving_move_and_album_delete_guard(
 }
 
 #[laravel::test]
-async fn media_comments_respect_visibility_blocks_and_deletion_rules(
-    app: Application,
-) -> laravel::Result<()> {
+async fn media_comments_respect_visibility_blocks_and_deletion_rules(app: Application) -> laravel::Result<()> {
     let _local_disk = storage::fake("local")?;
 
     let (owner_token, _owner_id) = register_user(&app, "phuong", "phuong@example.com").await;

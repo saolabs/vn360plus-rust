@@ -15,7 +15,10 @@ fn req(module: &[&str], op: Operation) -> laravel::Result<PermissionRequirement>
 
 /// Có quyền `op` trên mô-đun không.
 pub(super) async fn can(user: &User, module: &[&str], op: Operation) -> laravel::Result<bool> {
-    laravel::resolve::<PermissionManager>().await?.allows(Some(user), &req(module, op)?).await
+    laravel::resolve::<PermissionManager>()
+        .await?
+        .allows(Some(user), &req(module, op)?)
+        .await
 }
 
 /// `/admin`: mở trang chủ của khu quản trị (mục đầu tiên người dùng được vào).
@@ -33,6 +36,11 @@ pub(super) async fn ensure(user: &User, module: &[&str], op: Operation) -> larav
 }
 
 // Trang Cài đặt do gói `saola-admin` dựng (`saola_admin::panel::settings_show`); nhóm và quyền khai ở `host.rs`.
-pub async fn settings_show(Authenticated(user): Authenticated<User>, Params(group): Params<String>, Query(query): Query<SaolaSettingsQuery>, request: Request) -> laravel::Result<Response> {
+pub async fn settings_show(
+    Authenticated(user): Authenticated<User>,
+    Params(group): Params<String>,
+    Query(query): Query<SaolaSettingsQuery>,
+    request: Request,
+) -> laravel::Result<Response> {
     saola_admin::panel::settings_show(&super::host::VnAdmin, &user, &group, &query, &request).await
 }

@@ -57,7 +57,11 @@ async fn imports_blog_and_serves_legacy_urls_with_visibility_rules(app: Applicat
         "posts": posts,
     });
 
-    let path = std::env::temp_dir().join(format!("vn360plus-blog-fixture-{}-{}.json", std::process::id(), owner.id));
+    let path = std::env::temp_dir().join(format!(
+        "vn360plus-blog-fixture-{}-{}.json",
+        std::process::id(),
+        owner.id
+    ));
     let path_arg = path.to_str().expect("UTF-8 temp path");
     let mut mismatched = snapshot.clone();
     mismatched["posts"][0]["folder_id"] = json!(602);
@@ -79,11 +83,18 @@ async fn imports_blog_and_serves_legacy_urls_with_visibility_rules(app: Applicat
         .assert_ok()
         .assert_json_count_at("data.posts", 1)
         .assert_json_path("data.posts.0.url", canonical.as_str());
-    app.get(&canonical).header("accept", "application/json").await.assert_ok().assert_json_path("data.post.id", legacy(1001).to_string());
+    app.get(&canonical)
+        .header("accept", "application/json")
+        .await
+        .assert_ok()
+        .assert_json_path("data.post.id", legacy(1001).to_string());
     let moved = app.get("/nhat-ky-cu/blog/1001-slug-truoc-day").await;
     assert_eq!(moved.status().as_u16(), 301);
     assert_eq!(moved.header("location").unwrap(), canonical.as_str());
-    app.get("/blog-khac/blog/1001-bai-cu").header("accept", "application/json").await.assert_not_found();
+    app.get("/blog-khac/blog/1001-bai-cu")
+        .header("accept", "application/json")
+        .await
+        .assert_not_found();
     for id in 1002..=1007 {
         app.get(format!("/nhat-ky-cu/blog/{id}")).await.assert_not_found();
     }
@@ -102,10 +113,7 @@ async fn imports_blog_and_serves_legacy_urls_with_visibility_rules(app: Applicat
         .acting_as(&friend)
         .await
         .assert_not_found();
-    app.get("/nhat-ky-cu/blog/bai-cu-6")
-        .acting_as(&owner)
-        .await
-        .assert_ok();
+    app.get("/nhat-ky-cu/blog/bai-cu-6").acting_as(&owner).await.assert_ok();
 
     BlockService::new().block(owner.id, friend.id).await?;
     app.get("/nhat-ky-cu/blog/1002-bai-cu")
@@ -118,7 +126,11 @@ async fn imports_blog_and_serves_legacy_urls_with_visibility_rules(app: Applicat
         .await?;
 
     db::table("folders").filter(col("id").eq(legacy(601))).delete().await?;
-    app.get(&canonical).header("accept", "application/json").await.assert_ok().assert_json_path("data.post.folder_name", "");
+    app.get(&canonical)
+        .header("accept", "application/json")
+        .await
+        .assert_ok()
+        .assert_json_path("data.post.folder_name", "");
     Ok(())
 }
 
@@ -126,8 +138,8 @@ async fn imports_blog_and_serves_legacy_urls_with_visibility_rules(app: Applicat
 #[ignore = "requires an export of a local PHP source database"]
 async fn rehearses_exported_php_blog_snapshot(app: Application) -> laravel::Result<()> {
     let path = std::env::var("VN360PLUS_BLOG_SNAPSHOT").expect("path to a PHP Blog export");
-    let snapshot: serde_json::Value = serde_json::from_slice(&tokio::fs::read(&path).await?)
-        .expect("valid Blog export");
+    let snapshot: serde_json::Value =
+        serde_json::from_slice(&tokio::fs::read(&path).await?).expect("valid Blog export");
     let blogs = snapshot["blogs"].as_array().expect("blogs array");
     let posts = snapshot["posts"].as_array().expect("posts array");
     let folders = snapshot["folders"].as_array().expect("folders array");
@@ -135,7 +147,11 @@ async fn rehearses_exported_php_blog_snapshot(app: Application) -> laravel::Resu
     let user_ids: std::collections::BTreeSet<String> = blogs
         .iter()
         .map(|blog| app::modules::blog::import::legacy_uuid(blog["user_id"].as_u64().unwrap()).to_string())
-        .chain(posts.iter().map(|post| app::modules::blog::import::legacy_uuid(post["author_id"].as_u64().unwrap()).to_string()))
+        .chain(
+            posts
+                .iter()
+                .map(|post| app::modules::blog::import::legacy_uuid(post["author_id"].as_u64().unwrap()).to_string()),
+        )
         .collect();
     let now = laravel::now();
     let password = laravel::hash::make("unused-test-password").await?;

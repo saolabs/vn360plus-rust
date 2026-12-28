@@ -1,9 +1,9 @@
 //! Góp ý / liên hệ — lớp trình bày của hai context: web (`/lien-he`, form HTML) và API (`/api/community/feedback`, JSON).
 //! Luật và lưu trữ nằm ở [`super::feedback_service`]; quản trị xử lý ở Admin → Góp ý.
-use laravel::str::Uuid;
 use laravel::auth::Auth;
 use laravel::http::{Created, IntoResponse, Redirect};
 use laravel::prelude::*;
+use laravel::str::Uuid;
 use serde_json::{Value, json};
 
 use crate::http::saola;
@@ -39,19 +39,41 @@ impl FeedbackInput {
     }
 
     async fn save(&self, user: Option<&User>) -> laravel::Result<Uuid> {
-        service::submit(NewFeedback { user, name: self.name.as_deref(), email: self.email.as_deref(), category: self.category.as_deref(), subject: &self.subject, message: &self.message }).await
+        service::submit(NewFeedback {
+            user,
+            name: self.name.as_deref(),
+            email: self.email.as_deref(),
+            category: self.category.as_deref(),
+            subject: &self.subject,
+            message: &self.message,
+        })
+        .await
     }
 }
 
 pub async fn show(auth: Auth<User>, request: Request) -> laravel::Result<Response> {
     let user = auth.user().await?;
-    let old = |key: &str| request.session().ok().and_then(|s| s.old::<String>(key)).unwrap_or_default();
+    let old = |key: &str| {
+        request
+            .session()
+            .ok()
+            .and_then(|s| s.old::<String>(key))
+            .unwrap_or_default()
+    };
     let data = json!({
         "categories": CATEGORIES.iter().map(|(v, l)| json!({ "value": v, "label": l })).collect::<Vec<_>>(),
         "oldSubject": old("subject"), "oldMessage": old("message"), "oldCategory": old("category"),
     });
     let name = saola::site_name().await;
-    saola::render_hybrid_page(&request, "web", "web.modules.community.contact", &format!("Góp ý & liên hệ — {name}"), data, user.as_ref()).await
+    saola::render_hybrid_page(
+        &request,
+        "web",
+        "web.modules.community.contact",
+        &format!("Góp ý & liên hệ — {name}"),
+        data,
+        user.as_ref(),
+    )
+    .await
 }
 
 pub async fn store(auth: Auth<User>, Valid(input): Valid<FeedbackInput>) -> laravel::Result<Response> {

@@ -13,10 +13,12 @@ async fn import_blog_snapshot(
     console: &mut Console,
 ) -> Result<()> {
     let bytes = tokio::fs::read(snapshot).await?;
-    let snapshot: Snapshot = serde_json::from_slice(&bytes)
-        .map_err(|error| Error::msg(format!("Invalid Blog snapshot: {error}")))?;
+    let snapshot: Snapshot =
+        serde_json::from_slice(&bytes).map_err(|error| Error::msg(format!("Invalid Blog snapshot: {error}")))?;
     let (blogs, folders, posts) = import::insert(snapshot).await?;
-    console.success(format!("Imported {blogs} blog(s), {folders} folder(s), {posts} post(s)."));
+    console.success(format!(
+        "Imported {blogs} blog(s), {folders} folder(s), {posts} post(s)."
+    ));
     Ok(())
 }
 
@@ -40,7 +42,9 @@ async fn normalize_imported_blogs(console: &mut Console) -> Result<()> {
         }
         let raw = theme.raw_custom_css.clone().unwrap_or_default();
         let clean = CssAstSanitizer::for_app().sanitize(&raw, blog.id);
-        if theme.sanitized_css.as_deref() != Some(clean.css.as_str()) || theme.css_hash.as_deref() != Some(clean.hash.as_str()) {
+        if theme.sanitized_css.as_deref() != Some(clean.css.as_str())
+            || theme.css_hash.as_deref() != Some(clean.hash.as_str())
+        {
             let now = laravel::now();
             db::table("blog_themes")
                 .filter(col("id").eq(theme.id))
@@ -49,6 +53,9 @@ async fn normalize_imported_blogs(console: &mut Console) -> Result<()> {
             styles += 1;
         }
     }
-    console.success(format!("{} blog: chuẩn hóa {layouts} sơ đồ bố cục, lọc lại {styles} CSS riêng.", blogs.len()));
+    console.success(format!(
+        "{} blog: chuẩn hóa {layouts} sơ đồ bố cục, lọc lại {styles} CSS riêng.",
+        blogs.len()
+    ));
     Ok(())
 }

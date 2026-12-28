@@ -11,8 +11,8 @@ use saola_kit::context::ContextRoutes;
 use saola_kit::module::SaolaModule;
 use saola_kit::tokens::SanctumGuard;
 
-use crate::models::User;
 use crate::http::saola::Page;
+use crate::models::User;
 
 /// Trang của module cho router client (xem [`Page`]).
 pub const PAGES: &[Page] = &[
@@ -37,20 +37,30 @@ impl SaolaModule for MediaModule {
         if ctx.is("web") {
             ctx.module("media", "/", |web| {
                 web.get("/{username}/album", web_album::album_page).name("albums.index");
-                web.get("/{username}/album/{key}", web_album::album_or_photo).name("albums.show");
+                web.get("/{username}/album/{key}", web_album::album_or_photo)
+                    .name("albums.show");
                 web.group(Authenticate, |auth| {
-                    auth.post("/cai-dat-blog/album", web_album::upload).name("albums.upload");
+                    auth.post("/cai-dat-blog/album", web_album::upload)
+                        .name("albums.upload");
                     auth.post("/cai-dat-blog/media", web_album::media_store)
                         .middleware(Throttle::per_minute(30).bucket("web-media-upload"))
                         .name("media.store");
-                    auth.put("/cai-dat-blog/album-quyen", web_album::access).name("albums.access");
-                    auth.delete("/cai-dat-blog/album/{id}", web_album::delete_photo).name("photos.delete");
-                    auth.get("/cai-dat-blog/quan-ly-album", web_album::manage_page).name("albums.manage");
-                    auth.post("/cai-dat-blog/quan-ly-album", web_album::manage_create).name("albums.manage.create");
-                    auth.put("/cai-dat-blog/quan-ly-album", web_album::manage_update).name("albums.manage.update");
-                    auth.delete("/cai-dat-blog/quan-ly-album", web_album::manage_delete).name("albums.manage.delete");
-                    auth.post("/{username}/album/{id}/binh-luan", web_album::comment_create).name("photos.comments.create");
-                    auth.delete("/anh-binh-luan/{id}", web_album::comment_delete).name("photos.comments.delete");
+                    auth.put("/cai-dat-blog/album-quyen", web_album::access)
+                        .name("albums.access");
+                    auth.delete("/cai-dat-blog/album/{id}", web_album::delete_photo)
+                        .name("photos.delete");
+                    auth.get("/cai-dat-blog/quan-ly-album", web_album::manage_page)
+                        .name("albums.manage");
+                    auth.post("/cai-dat-blog/quan-ly-album", web_album::manage_create)
+                        .name("albums.manage.create");
+                    auth.put("/cai-dat-blog/quan-ly-album", web_album::manage_update)
+                        .name("albums.manage.update");
+                    auth.delete("/cai-dat-blog/quan-ly-album", web_album::manage_delete)
+                        .name("albums.manage.delete");
+                    auth.post("/{username}/album/{id}/binh-luan", web_album::comment_create)
+                        .name("photos.comments.create");
+                    auth.delete("/anh-binh-luan/{id}", web_album::comment_delete)
+                        .name("photos.comments.delete");
                 });
             });
             return;

@@ -1,6 +1,6 @@
-pub mod gallery;
 pub mod api_handlers;
 pub mod comments;
+pub mod gallery;
 pub mod guestbook;
 mod handlers;
 pub mod import;
@@ -21,8 +21,8 @@ use saola_kit::context::ContextRoutes;
 use saola_kit::module::SaolaModule;
 use saola_kit::tokens::SanctumGuard;
 
-use crate::models::User;
 use crate::http::saola::Page;
+use crate::models::User;
 
 /// Trang của module cho router client (xem [`Page`]).
 pub const PAGES: &[Page] = &[
@@ -62,17 +62,24 @@ impl SaolaModule for BlogModule {
                     auth.put("/cai-dat-blog", studio_web::update_identity)
                         .middleware(Throttle::per_minute(30).bucket("web-blog-settings"))
                         .name("settings.update");
-                    auth.put("/cai-dat-blog/theme", studio_web::update_theme).name("theme.update");
-                    auth.put("/cai-dat-blog/layout", studio_web::save_layout).name("layout.save");
-                    auth.put("/cai-dat-blog/modules/{key}", studio_web::update_module).name("modules.update");
-                    auth.put("/cai-dat-blog/audio", studio_web::update_audio).name("audio.update");
-                    auth.post("/cai-dat-blog/folders", studio_web::folder_create).name("folders.create");
-                    auth.delete("/cai-dat-blog/folders/{id}", studio_web::folder_delete).name("folders.delete");
+                    auth.put("/cai-dat-blog/theme", studio_web::update_theme)
+                        .name("theme.update");
+                    auth.put("/cai-dat-blog/layout", studio_web::save_layout)
+                        .name("layout.save");
+                    auth.put("/cai-dat-blog/modules/{key}", studio_web::update_module)
+                        .name("modules.update");
+                    auth.put("/cai-dat-blog/audio", studio_web::update_audio)
+                        .name("audio.update");
+                    auth.post("/cai-dat-blog/folders", studio_web::folder_create)
+                        .name("folders.create");
+                    auth.delete("/cai-dat-blog/folders/{id}", studio_web::folder_delete)
+                        .name("folders.delete");
                     auth.get("/cai-dat-blog/export", studio_web::export).name("export");
                 });
                 blog.get("/kho-giao-dien", gallery::show).name("gallery");
                 blog.get("/huong-dan-css", gallery::css_guide).name("css-guide");
-                blog.get("/huong-dan-css/tai-ve", gallery::css_guide_download).name("css-guide.download");
+                blog.get("/huong-dan-css/tai-ve", gallery::css_guide_download)
+                    .name("css-guide.download");
                 blog.group(Authenticate, |auth| {
                     auth.post("/kho-giao-dien/xem-thu", gallery::preview_draft)
                         .middleware(Throttle::per_minute(30).bucket("web-gallery-preview"))
@@ -84,29 +91,41 @@ impl SaolaModule for BlogModule {
                 blog.get("/{username}/blog", handlers::index).name("index");
                 // tham số route được client trộn đè lên dữ liệu view lúc hydrate: đặt tên `post` sẽ thay bài viết bằng chuỗi slug
                 blog.get("/{username}/blog/{slug}", handlers::show).name("show");
-                blog.get("/{username}/guestbook", handlers::guestbook)
-                    .name("guestbook");
+                blog.get("/{username}/guestbook", handlers::guestbook).name("guestbook");
                 // Thao tác ghi từ form của view gốc (cần đăng nhập)
                 blog.group(Authenticate, |auth| {
-                    auth.post("/cai-dat-blog/modules", portal_web::module_create).name("modules.create");
-                    auth.delete("/cai-dat-blog/modules/{key}", portal_web::module_delete).name("modules.delete");
-                    auth.post("/cai-dat-blog/layout/undo", portal_web::layout_undo).name("layout.undo");
-                    auth.post("/{slug}/loi-gioi-thieu", portal_web::testimonial_create).name("testimonials.create");
-                    auth.put("/loi-gioi-thieu/{id}", portal_web::testimonial_approve).name("testimonials.approve");
-                    auth.delete("/loi-gioi-thieu/{id}", portal_web::testimonial_delete).name("testimonials.delete");
-                    auth.post("/{slug}/yeu-thich", portal_web::favorite_add).name("favorites.add");
-                    auth.delete("/{slug}/yeu-thich", portal_web::favorite_remove).name("favorites.remove");
+                    auth.post("/cai-dat-blog/modules", portal_web::module_create)
+                        .name("modules.create");
+                    auth.delete("/cai-dat-blog/modules/{key}", portal_web::module_delete)
+                        .name("modules.delete");
+                    auth.post("/cai-dat-blog/layout/undo", portal_web::layout_undo)
+                        .name("layout.undo");
+                    auth.post("/{slug}/loi-gioi-thieu", portal_web::testimonial_create)
+                        .name("testimonials.create");
+                    auth.put("/loi-gioi-thieu/{id}", portal_web::testimonial_approve)
+                        .name("testimonials.approve");
+                    auth.delete("/loi-gioi-thieu/{id}", portal_web::testimonial_delete)
+                        .name("testimonials.delete");
+                    auth.post("/{slug}/yeu-thich", portal_web::favorite_add)
+                        .name("favorites.add");
+                    auth.delete("/{slug}/yeu-thich", portal_web::favorite_remove)
+                        .name("favorites.remove");
                     auth.post("/{slug}/bao-cao", portal_web::report).name("report");
                     auth.get("/blog/{id}/sua", handlers::edit_post).name("posts.edit");
                     auth.put("/blog/{id}", handlers::update_post_web).name("posts.update");
-                    auth.post("/blog/{id}/binh-luan", handlers::comment_create).name("comments.create");
-                    auth.delete("/binh-luan/{id}", handlers::comment_delete).name("comments.delete");
-                    auth.post("/{username}/guestbook", handlers::guestbook_create).name("guestbook.create");
-                    auth.delete("/guestbook/{id}", handlers::guestbook_delete).name("guestbook.delete");
+                    auth.post("/blog/{id}/binh-luan", handlers::comment_create)
+                        .name("comments.create");
+                    auth.delete("/binh-luan/{id}", handlers::comment_delete)
+                        .name("comments.delete");
+                    auth.post("/{username}/guestbook", handlers::guestbook_create)
+                        .name("guestbook.create");
+                    auth.delete("/guestbook/{id}", handlers::guestbook_delete)
+                        .name("guestbook.delete");
                     auth.delete("/blog/{id}", handlers::post_delete).name("posts.delete");
                 });
                 blog.get("/{username}", portal_web::home).name("portal");
-                blog.get("/{username}/profile", portal_web::profile_page).name("profile");
+                blog.get("/{username}/profile", portal_web::profile_page)
+                    .name("profile");
             });
             return;
         }

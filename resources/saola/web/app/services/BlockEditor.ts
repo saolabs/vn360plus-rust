@@ -47,7 +47,10 @@ export class BlockEditorManager {
         if (this.doc.blocks.length === 0) {
             const legacyHtml = (document.getElementById('y360-content-input') as HTMLInputElement | null)?.value || '';
             const tmp = document.createElement('div');
-            tmp.textContent = legacyHtml.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+            tmp.textContent = legacyHtml
+                .replace(/<[^>]+>/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
             this.doc = {
                 version: 1,
                 blocks: [{ type: 'paragraph', data: { text: tmp.textContent || '' } }],
@@ -77,7 +80,10 @@ export class BlockEditorManager {
         root.addEventListener('click', (event) => {
             const pick = (event.target as Element).closest<HTMLElement>('[data-album-photo]');
             if (!pick) return;
-            this.doc.blocks.push({ type: 'image', data: { url: pick.dataset.albumPhoto || '', caption: pick.dataset.caption || '' } });
+            this.doc.blocks.push({
+                type: 'image',
+                data: { url: pick.dataset.albumPhoto || '', caption: pick.dataset.caption || '' },
+            });
             this.sync(blocksInput);
             this.renderBlocks(listEl, blocksInput);
             pick.closest('details')?.removeAttribute('open');
@@ -100,7 +106,12 @@ export class BlockEditorManager {
                     const data = (await res.json()) as { url: string; width?: number; height?: number };
                     this.doc.blocks.push({
                         type: 'image',
-                        data: { url: data.url, caption: file.name, width: data.width || null, height: data.height || null },
+                        data: {
+                            url: data.url,
+                            caption: file.name,
+                            width: data.width || null,
+                            height: data.height || null,
+                        },
                     });
                     this.sync(blocksInput);
                     this.renderBlocks(listEl, blocksInput);
@@ -149,7 +160,9 @@ export class BlockEditorManager {
         const hiddenHtml = document.getElementById('y360-content-input') as HTMLInputElement | null;
         if (hiddenHtml && this.mode === 'blocks') {
             const plain = this.doc.blocks
-                .map((b) => String(b.data.text || (Array.isArray(b.data.items) ? b.data.items.join(', ') : b.data.url || '')))
+                .map((b) =>
+                    String(b.data.text || (Array.isArray(b.data.items) ? b.data.items.join(', ') : b.data.url || '')),
+                )
                 .filter((s) => s.trim() !== '')
                 .join('\n');
             if (plain !== '') {
@@ -188,28 +201,34 @@ export class BlockEditorManager {
             };
 
             if (index > 0) {
-                actions.appendChild(mkBtn('↑', () => {
-                    const tmp = this.doc.blocks[index - 1];
-                    this.doc.blocks[index - 1] = this.doc.blocks[index];
-                    this.doc.blocks[index] = tmp;
-                    this.sync(blocksInput);
-                    this.renderBlocks(listEl, blocksInput);
-                }));
+                actions.appendChild(
+                    mkBtn('↑', () => {
+                        const tmp = this.doc.blocks[index - 1];
+                        this.doc.blocks[index - 1] = this.doc.blocks[index];
+                        this.doc.blocks[index] = tmp;
+                        this.sync(blocksInput);
+                        this.renderBlocks(listEl, blocksInput);
+                    }),
+                );
             }
             if (index < this.doc.blocks.length - 1) {
-                actions.appendChild(mkBtn('↓', () => {
-                    const tmp = this.doc.blocks[index + 1];
-                    this.doc.blocks[index + 1] = this.doc.blocks[index];
-                    this.doc.blocks[index] = tmp;
+                actions.appendChild(
+                    mkBtn('↓', () => {
+                        const tmp = this.doc.blocks[index + 1];
+                        this.doc.blocks[index + 1] = this.doc.blocks[index];
+                        this.doc.blocks[index] = tmp;
+                        this.sync(blocksInput);
+                        this.renderBlocks(listEl, blocksInput);
+                    }),
+                );
+            }
+            actions.appendChild(
+                mkBtn('Xóa', () => {
+                    this.doc.blocks.splice(index, 1);
                     this.sync(blocksInput);
                     this.renderBlocks(listEl, blocksInput);
-                }));
-            }
-            actions.appendChild(mkBtn('Xóa', () => {
-                this.doc.blocks.splice(index, 1);
-                this.sync(blocksInput);
-                this.renderBlocks(listEl, blocksInput);
-            }));
+                }),
+            );
 
             head.appendChild(badge);
             head.appendChild(actions);

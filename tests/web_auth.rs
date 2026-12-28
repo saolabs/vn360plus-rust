@@ -6,9 +6,7 @@ use laravel::testing::prelude::*;
 use serde_json::json;
 
 #[laravel::test]
-async fn web_session_register_login_change_password_and_logout_flow(
-    app: Application,
-) -> laravel::Result<()> {
+async fn web_session_register_login_change_password_and_logout_flow(app: Application) -> laravel::Result<()> {
     // 1. Login and register pages render Saola shell and JSON envelope
     app.get("/dang-nhap")
         .await
@@ -92,10 +90,7 @@ async fn web_session_register_login_change_password_and_logout_flow(
     let pw_res = app
         .put("/cai-dat/mat-khau")
         .with_cookies_from(&login_res)
-        .form([
-            ("current_password", "secret123"),
-            ("password", "new-password-456"),
-        ])
+        .form([("current_password", "secret123"), ("password", "new-password-456")])
         .await;
     pw_res.assert_redirect_to("/cai-dat");
 
@@ -129,8 +124,7 @@ async fn google_oauth_returns_404_when_disabled(app: Application) {
 }
 
 #[tokio::test]
-async fn google_oauth_signup_auto_link_unverified_guard_and_account_linking() -> laravel::Result<()>
-{
+async fn google_oauth_signup_auto_link_unverified_guard_and_account_linking() -> laravel::Result<()> {
     let app = app::testing::configure()
         .with_envs([
             ("GOOGLE_CLIENT_ID", "test-google-client-id"),

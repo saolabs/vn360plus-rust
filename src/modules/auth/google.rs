@@ -154,10 +154,7 @@ impl GoogleOAuthService {
             }
         };
 
-        let email_verified = userinfo
-            .get("email_verified")
-            .and_then(Value::as_bool)
-            .unwrap_or(false);
+        let email_verified = userinfo.get("email_verified").and_then(Value::as_bool).unwrap_or(false);
         if !email_verified {
             return Ok(None);
         }

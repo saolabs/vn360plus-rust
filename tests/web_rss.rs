@@ -1,11 +1,16 @@
 //! RSS của blog: chỉ bài công khai đã đăng, XML hợp lệ (thoát ký tự), mới nhất trước, tối đa 20, người lạ cũng đọc được.
-use laravel::testing::prelude::*;
 use laravel::testing::TestResponse;
+use laravel::testing::prelude::*;
 
 async fn register(app: &Application, username: &str) -> TestResponse {
     let res = app
         .post("/dang-ky")
-        .form([("username", username), ("email", &format!("{username}@example.com")), ("password", "secret123"), ("display_name", username)])
+        .form([
+            ("username", username),
+            ("email", &format!("{username}@example.com")),
+            ("password", "secret123"),
+            ("display_name", username),
+        ])
         .await;
     res.assert_redirect();
     res
@@ -14,7 +19,13 @@ async fn register(app: &Application, username: &str) -> TestResponse {
 async fn write(app: &Application, who: &TestResponse, title: &str, visibility: &str) {
     app.post("/viet-bai")
         .with_cookies_from(who)
-        .form([("title", title), ("content_html", "<p>Nội dung &amp; <b>đậm</b></p>"), ("tags", ""), ("visibility", visibility), ("allow_comments", "1")])
+        .form([
+            ("title", title),
+            ("content_html", "<p>Nội dung &amp; <b>đậm</b></p>"),
+            ("tags", ""),
+            ("visibility", visibility),
+            ("allow_comments", "1"),
+        ])
         .await
         .assert_redirect();
 }
@@ -31,7 +42,9 @@ async fn rss_chi_co_bai_cong_khai_moi_nhat_truoc(app: Application) -> laravel::R
     res.assert_ok();
     assert!(res.header("content-type").unwrap().starts_with("application/rss+xml"));
     let xml = res.text();
-    assert!(xml.starts_with("<?xml") && xml.contains("<rss version=\"2.0\">") && xml.contains("<language>vi</language>"));
+    assert!(
+        xml.starts_with("<?xml") && xml.contains("<rss version=\"2.0\">") && xml.contains("<language>vi</language>")
+    );
     assert_eq!(xml.matches("<item>").count(), 2, "{xml}");
     // thoát XML, không lộ bài không công khai
     assert!(xml.contains("Bài mới &amp; hay") && xml.contains("Bài cũ &lt;đầu&gt;"));

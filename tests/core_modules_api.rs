@@ -56,9 +56,7 @@ async fn register_user(
 }
 
 #[laravel::test]
-async fn registers_logs_in_assigns_permissions_changes_password_and_logs_out(
-    app: Application,
-) -> laravel::Result<()> {
+async fn registers_logs_in_assigns_permissions_changes_password_and_logs_out(app: Application) -> laravel::Result<()> {
     // Reserved username and duplicate constraints rejected with 422
     app.post("/api/auth/register")
         .json(json!({
@@ -99,13 +97,14 @@ async fn registers_logs_in_assigns_permissions_changes_password_and_logs_out(
         .assert_status(422);
 
     // Assign role + permission via PermissionManager and verify `/api/auth/me` exposes them
-    let user = app.scope(async || User::find_or_fail(user_id.parse::<laravel::str::Uuid>().unwrap()).await).await?;
+    let user = app
+        .scope(async || User::find_or_fail(user_id.parse::<laravel::str::Uuid>().unwrap()).await)
+        .await?;
     let expected_scope_key = app
         .scope(async || {
             let mgr = laravel::resolve::<PermissionManager>().await?;
             let req = PermissionRequirement::new("admin", ["posts"], Operation::Read)?;
-            mgr.register_permission(&req, Some("Read posts in admin"))
-                .await?;
+            mgr.register_permission(&req, Some("Read posts in admin")).await?;
             let role = mgr.create_role("moderator", Some("Community moderator")).await?;
             mgr.grant_permissions(role.id, "admin", &["posts"], &[Operation::Read])
                 .await?;
@@ -231,19 +230,10 @@ async fn registers_logs_in_assigns_permissions_changes_password_and_logs_out(
 }
 
 #[laravel::test]
-async fn updates_profile_preferences_and_replaces_avatar_cleanly(
-    app: Application,
-) -> laravel::Result<()> {
+async fn updates_profile_preferences_and_replaces_avatar_cleanly(app: Application) -> laravel::Result<()> {
     let public_disk = storage::fake("public")?;
-    let (token, user_id) = register_user(
-        &app,
-        "minh_anh",
-        "minhanh@example.com",
-        "secret-123",
-        "Minh Anh",
-        "web",
-    )
-    .await;
+    let (token, user_id) =
+        register_user(&app, "minh_anh", "minhanh@example.com", "secret-123", "Minh Anh", "web").await;
 
     // Update profile fields
     app.put("/api/profile/me")
@@ -274,10 +264,7 @@ async fn updates_profile_preferences_and_replaces_avatar_cleanly(
         .attach("avatar", Attachment::from_data(make_png_bytes(600, 600), "a.png"))
         .await;
     first_res.assert_ok();
-    let first_url = first_res.json()["data"]["avatar_url"]
-        .as_str()
-        .unwrap()
-        .to_owned();
+    let first_url = first_res.json()["data"]["avatar_url"].as_str().unwrap().to_owned();
     let first_path = first_url.split("/storage/").nth(1).unwrap().to_owned();
     assert!(first_path.starts_with(&format!("avatars/{user_id}/")));
     public_disk.assert_exists(&first_path).await;
@@ -289,10 +276,7 @@ async fn updates_profile_preferences_and_replaces_avatar_cleanly(
         .attach("avatar", Attachment::from_data(make_png_bytes(300, 300), "b.png"))
         .await;
     second_res.assert_ok();
-    let second_url = second_res.json()["data"]["avatar_url"]
-        .as_str()
-        .unwrap()
-        .to_owned();
+    let second_url = second_res.json()["data"]["avatar_url"].as_str().unwrap().to_owned();
     let second_path = second_url.split("/storage/").nth(1).unwrap().to_owned();
     public_disk.assert_exists(&second_path).await;
     public_disk.assert_missing(&first_path).await;
@@ -334,7 +318,8 @@ async fn manages_friendships_circles_and_enforces_blocks_across_friends_and_chat
     app: Application,
 ) -> laravel::Result<()> {
     let (an_token, an_id) = register_user(&app, "an_social", "an.s@example.com", "pw-an123", "An", "web").await;
-    let (binh_token, binh_id) = register_user(&app, "binh_social", "binh.s@example.com", "pw-binh123", "Bình", "web").await;
+    let (binh_token, binh_id) =
+        register_user(&app, "binh_social", "binh.s@example.com", "pw-binh123", "Bình", "web").await;
 
     // Self request rejected with 422
     app.post("/api/friends/an_social/request")
@@ -347,9 +332,7 @@ async fn manages_friendships_circles_and_enforces_blocks_across_friends_and_chat
         .post("/api/friends/binh_social/request")
         .header("authorization", format!("Bearer {an_token}"))
         .await;
-    req_res
-        .assert_created()
-        .assert_json_path("data.status", "pending");
+    req_res.assert_created().assert_json_path("data.status", "pending");
     let friendship_id = req_res.json()["data"]["id"].as_str().unwrap().to_owned();
 
     let reversed = app
@@ -467,7 +450,14 @@ async fn manages_friendships_circles_and_enforces_blocks_across_friends_and_chat
     // Chat endpoints treat blocked pair as inaccessible (404)
     let an_chat = app
         .scope(async || {
-            TokenStore::create_token(TOKENABLE_TYPE, an_id.parse::<laravel::str::Uuid>().unwrap(), "chat", &["chat"], None).await
+            TokenStore::create_token(
+                TOKENABLE_TYPE,
+                an_id.parse::<laravel::str::Uuid>().unwrap(),
+                "chat",
+                &["chat"],
+                None,
+            )
+            .await
         })
         .await?
         .plain_text_token;
@@ -520,9 +510,7 @@ async fn manages_friendships_circles_and_enforces_blocks_across_friends_and_chat
         .assert_ok()
         .assert_json_path("data", true);
 
-    let remaining_circles = app
-        .scope(async || db::table("friend_circles").count().await)
-        .await?;
+    let remaining_circles = app.scope(async || db::table("friend_circles").count().await).await?;
     assert_eq!(remaining_circles, 0);
 
     // Multi-context RouteIndex exposes all 4 registered module route groups

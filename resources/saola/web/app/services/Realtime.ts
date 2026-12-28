@@ -59,7 +59,11 @@ async function connect(id: string, socket: Socket): Promise<void> {
                     headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-XSRF-TOKEN': xsrf() },
                     body: JSON.stringify({ socket_id: socketId, channel_name: channel.name }),
                 })
-                    .then(async (response) => (response.ok ? done(null, await response.json()) : done(new Error(String(response.status)), null)))
+                    .then(async (response) =>
+                        response.ok
+                            ? done(null, await response.json())
+                            : done(new Error(String(response.status)), null),
+                    )
                     .catch((reason) => done(reason, null));
             },
         }),
@@ -74,10 +78,17 @@ async function connect(id: string, socket: Socket): Promise<void> {
             reconnects.forEach((resync) => resync());
         }
     });
-    client.private(`chat.${id}`)
-        .listen('.message.sent', (payload: { message: ChatMessage }) => emit({ type: 'message.sent', message: payload.message }))
-        .listen('.messages.read', (payload: Omit<Extract<ChatEvent, { type: 'messages.read' }>, 'type'>) => emit({ type: 'messages.read', ...payload }))
-        .listen('.notifications.changed', (payload: { unread: number }) => emit({ type: 'notifications.changed', unread: payload.unread }));
+    client
+        .private(`chat.${id}`)
+        .listen('.message.sent', (payload: { message: ChatMessage }) =>
+            emit({ type: 'message.sent', message: payload.message }),
+        )
+        .listen('.messages.read', (payload: Omit<Extract<ChatEvent, { type: 'messages.read' }>, 'type'>) =>
+            emit({ type: 'messages.read', ...payload }),
+        )
+        .listen('.notifications.changed', (payload: { unread: number }) =>
+            emit({ type: 'notifications.changed', unread: payload.unread }),
+        );
     echo = client;
 }
 
@@ -89,7 +100,10 @@ function sync(auth: Auth): void {
     connected = false;
     userId = id;
     const socket = (window as any).APP_CONFIGS?.shared?.realtime as Socket | undefined;
-    if (id && socket?.key) connect(id, socket).catch(() => { /* không nạp được thư viện: giữ cách hỏi định kỳ */ });
+    if (id && socket?.key)
+        connect(id, socket).catch(() => {
+            /* không nạp được thư viện: giữ cách hỏi định kỳ */
+        });
 }
 
 /** Gọi một lần lúc khởi động; tự nối lại theo phiên đăng nhập. */

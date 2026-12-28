@@ -9,13 +9,11 @@ use saola_kit::context::ContextRoutes;
 use saola_kit::module::SaolaModule;
 use saola_kit::tokens::SanctumGuard;
 
-use crate::models::User;
 use crate::http::saola::Page;
+use crate::models::User;
 
 /// Trang của module cho router client (xem [`Page`]).
-pub const PAGES: &[Page] = &[
-    Page::new("web.blast.show", "web.modules.blast.show"),
-];
+pub const PAGES: &[Page] = &[Page::new("web.blast.show", "web.modules.blast.show")];
 
 #[derive(Debug, Clone, Default)]
 pub struct BlastModule;
@@ -33,7 +31,8 @@ impl SaolaModule for BlastModule {
                     auth.post("/blast/{id}/tra-loi", web_page::reply)
                         .middleware(Throttle::per_minute(10).bucket("web-blast-reply"))
                         .name("reply");
-                    auth.delete("/blast-tra-loi/{id}", web_page::delete_reply).name("reply.destroy");
+                    auth.delete("/blast-tra-loi/{id}", web_page::delete_reply)
+                        .name("reply.destroy");
                 });
             });
             return;

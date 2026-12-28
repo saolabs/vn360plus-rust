@@ -1,5 +1,5 @@
-use laravel::str::Uuid;
 use laravel::model::model;
+use laravel::str::Uuid;
 use laravel::time::Timestamp;
 use serde::Serialize;
 

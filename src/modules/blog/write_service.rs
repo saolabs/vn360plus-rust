@@ -66,19 +66,17 @@ pub async fn ensure_blog_for_user(user: &User) -> laravel::Result<Blog> {
 
     let id = laravel::str::uuid7();
     db::table("blogs")
-        .insert(
-            values! {
-            id: id,
-                user_id: user.id,
-                slug: slug.as_str(),
-                title: title.as_str(),
-                subtitle: None::<&str>,
-                posts_per_page: 10_i32,
-                pageview_count: 0_i64,
-                created_at: &now,
-                updated_at: &now,
-            },
-        )
+        .insert(values! {
+        id: id,
+            user_id: user.id,
+            slug: slug.as_str(),
+            title: title.as_str(),
+            subtitle: None::<&str>,
+            posts_per_page: 10_i32,
+            pageview_count: 0_i64,
+            created_at: &now,
+            updated_at: &now,
+        })
         .await?;
 
     Blog::find_or_fail(id).await
@@ -181,18 +179,16 @@ pub async fn create_folder(
 
     let id = laravel::str::uuid7();
     db::table("folders")
-        .insert(
-            values! {
-            id: id,
-                blog_id: blog_id,
-                name: clean_name,
-                slug: slug.as_str(),
-                description: clean_desc.as_deref(),
-                sort_order: sort_order.unwrap_or(0),
-                created_at: &now,
-                updated_at: &now,
-            },
-        )
+        .insert(values! {
+        id: id,
+            blog_id: blog_id,
+            name: clean_name,
+            slug: slug.as_str(),
+            description: clean_desc.as_deref(),
+            sort_order: sort_order.unwrap_or(0),
+            created_at: &now,
+            updated_at: &now,
+        })
         .await?;
 
     db::table("folders")
@@ -275,8 +271,7 @@ async fn unique_slug(
             format!("{}{tail}", base_slug.chars().take(prefix_max).collect::<String>())
         };
 
-        let mut q = db::table(table)
-            .filter(col("blog_id").eq(blog_id) & col("slug").eq(&candidate));
+        let mut q = db::table(table).filter(col("blog_id").eq(blog_id) & col("slug").eq(&candidate));
         if let Some(id) = exclude_id {
             q = q.filter(col("id").ne(id));
         }
@@ -291,35 +286,38 @@ async fn unique_slug(
 // Posts
 // ---------------------------------------------------------------------------
 
-pub async fn create_post(
-    author: &User,
-    input: CreatePostData,
-) -> laravel::Result<(Blog, PostDetail, Vec<Tag>)> {
+pub async fn create_post(author: &User, input: CreatePostData) -> laravel::Result<(Blog, PostDetail, Vec<Tag>)> {
     let blog = ensure_blog_for_user(author).await?;
     let clean_title = validate_title(&input.title)?;
     let visibility = validate_visibility(&input.visibility)?;
     let folder_id = resolve_owned_folder_id(blog.id, input.folder_id).await?;
 
     if let Some(quoted_id) = input.quoted_post_id
-        && service::visible_post_by_id(quoted_id, Some(author.id))
-            .await
-            .is_err()
+        && service::visible_post_by_id(quoted_id, Some(author.id)).await.is_err()
     {
-        return Err(fail("quoted_post_id", "Bài viết trích dẫn không tồn tại hoặc không khả dụng."));
+        return Err(fail(
+            "quoted_post_id",
+            "Bài viết trích dẫn không tồn tại hoặc không khả dụng.",
+        ));
     }
 
     let clean_html = html::sanitize_post_html(&input.content_html);
     let excerpt = html::excerpt(&clean_html, 220);
-    let slug = unique_slug("posts", blog.id, &html::slugify(clean_title, 200, "bai-viet"), 220, None).await?;
+    let slug = unique_slug(
+        "posts",
+        blog.id,
+        &html::slugify(clean_title, 200, "bai-viet"),
+        220,
+        None,
+    )
+    .await?;
     let mood = input
         .mood
         .as_deref()
         .map(str::trim)
         .filter(|s| !s.is_empty())
         .map(|s| s.chars().take(40).collect::<String>());
-    let published_at = input
-        .published_at
-        .unwrap_or_else(|| laravel::now().timestamp());
+    let published_at = input.published_at.unwrap_or_else(|| laravel::now().timestamp());
     let content_blocks = input.content_blocks.clone();
     let tags_raw = input.tags.clone();
 
@@ -331,30 +329,31 @@ pub async fn create_post(
         let now = laravel::now();
         let id = laravel::str::uuid7();
         // slug từng là slug cũ của bài khác thì nay thuộc bài này: bỏ lối chuyển hướng cũ
-        db::table("post_slug_redirects").filter(col("blog_id").eq(blog_id) & col("slug").eq(&slug)).delete().await?;
+        db::table("post_slug_redirects")
+            .filter(col("blog_id").eq(blog_id) & col("slug").eq(&slug))
+            .delete()
+            .await?;
         db::table("posts")
-            .insert(
-                values! {
-                id: id,
-                    blog_id: blog_id,
-                    author_id: author_id,
-                    folder_id: folder_id,
-                    quoted_post_id: input.quoted_post_id,
-                    title: title_owned.as_str(),
-                    slug: slug.as_str(),
-                    content_html: clean_html.as_str(),
-                    content_blocks: content_blocks.as_ref(),
-                    excerpt: excerpt.as_str(),
-                    visibility: visibility,
-                    mood: mood.as_deref(),
-                    allow_comments: input.allow_comments,
-                    is_highlighted: input.is_highlighted,
-                    view_count: 0_i64,
-                    published_at: &published_at,
-                    created_at: &now,
-                    updated_at: &now,
-                },
-            )
+            .insert(values! {
+            id: id,
+                blog_id: blog_id,
+                author_id: author_id,
+                folder_id: folder_id,
+                quoted_post_id: input.quoted_post_id,
+                title: title_owned.as_str(),
+                slug: slug.as_str(),
+                content_html: clean_html.as_str(),
+                content_blocks: content_blocks.as_ref(),
+                excerpt: excerpt.as_str(),
+                visibility: visibility,
+                mood: mood.as_deref(),
+                allow_comments: input.allow_comments,
+                is_highlighted: input.is_highlighted,
+                view_count: 0_i64,
+                published_at: &published_at,
+                created_at: &now,
+                updated_at: &now,
+            })
             .await?;
 
         if let Some(raw_tags) = tags_raw.as_deref() {
@@ -385,9 +384,7 @@ pub async fn update_post(
         .await?
         .ok_or_else(|| laravel::abort(404))?;
 
-    let blog = Blog::find(existing.blog_id)
-        .await?
-        .ok_or_else(|| laravel::abort(404))?;
+    let blog = Blog::find(existing.blog_id).await?.ok_or_else(|| laravel::abort(404))?;
     if blog.user_id != actor.id {
         return Err(laravel::abort(403));
     }
@@ -439,8 +436,14 @@ pub async fn update_post(
         let now = laravel::now();
         if let Some(old) = old_slug.as_deref() {
             // URL cũ chuyển 301 sang slug mới; slug mới nếu từng là lối chuyển hướng thì nay là URL thật
-            db::table("post_slug_redirects").filter(col("blog_id").eq(blog_id) & col("slug").eq(slug.as_str())).delete().await?;
-            db::table("post_slug_redirects").filter(col("blog_id").eq(blog_id) & col("slug").eq(old)).delete().await?;
+            db::table("post_slug_redirects")
+                .filter(col("blog_id").eq(blog_id) & col("slug").eq(slug.as_str()))
+                .delete()
+                .await?;
+            db::table("post_slug_redirects")
+                .filter(col("blog_id").eq(blog_id) & col("slug").eq(old))
+                .delete()
+                .await?;
             db::table("post_slug_redirects")
                 .insert(values! { blog_id: blog_id, slug: old, post_id: post_id, created_at: &now, updated_at: &now })
                 .await?;
@@ -487,9 +490,7 @@ pub async fn delete_post(actor: &User, post_id: Uuid) -> laravel::Result<()> {
         .await?
         .ok_or_else(|| laravel::abort(404))?;
 
-    let blog = Blog::find(existing.blog_id)
-        .await?
-        .ok_or_else(|| laravel::abort(404))?;
+    let blog = Blog::find(existing.blog_id).await?.ok_or_else(|| laravel::abort(404))?;
     if blog.user_id != actor.id {
         return Err(laravel::abort(403));
     }
@@ -505,10 +506,7 @@ pub async fn delete_post(actor: &User, post_id: Uuid) -> laravel::Result<()> {
     Ok(())
 }
 
-async fn resolve_owned_folder_id(
-    blog_id: Uuid,
-    folder_id: Option<Uuid>,
-) -> laravel::Result<Option<Uuid>> {
+async fn resolve_owned_folder_id(blog_id: Uuid, folder_id: Option<Uuid>) -> laravel::Result<Option<Uuid>> {
     let Some(fid) = folder_id else {
         return Ok(None);
     };
@@ -639,10 +637,14 @@ pub async fn update_audio(
     let embed_url = if provider == "none" || provider == "upload" || source.is_empty() {
         String::new()
     } else {
-        embed_for(provider, source).ok_or_else(|| fail("audio_url", "Liên kết nhạc không hợp lệ cho nguồn đã chọn (cần https)."))?
+        embed_for(provider, source)
+            .ok_or_else(|| fail("audio_url", "Liên kết nhạc không hợp lệ cho nguồn đã chọn (cần https)."))?
     };
     if title.chars().count() > 120 || artist.chars().count() > 80 {
-        return Err(fail("audio_title", "Tên bài tối đa 120 ký tự, nghệ sĩ tối đa 80 ký tự."));
+        return Err(fail(
+            "audio_title",
+            "Tên bài tối đa 120 ký tự, nghệ sĩ tối đa 80 ký tự.",
+        ));
     }
     let config = json!({
         "enabled": enabled && provider != "none", "provider": provider, "source_url": source,
@@ -660,13 +662,19 @@ pub async fn update_audio(
 fn embed_for(provider: &str, url: &str) -> Option<String> {
     let rest = url.strip_prefix("https://")?;
     let (host, path) = rest.split_once('/').unwrap_or((rest, ""));
-    let clean_id = |raw: &str| -> String { raw.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_').collect() };
+    let clean_id = |raw: &str| -> String {
+        raw.chars()
+            .take_while(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_')
+            .collect()
+    };
     match provider {
         "youtube" => {
             let id = if host.ends_with("youtu.be") {
                 clean_id(path)
             } else if host.ends_with("youtube.com") {
-                path.split_once("v=").map(|(_, r)| clean_id(r)).or_else(|| path.strip_prefix("embed/").map(clean_id))?
+                path.split_once("v=")
+                    .map(|(_, r)| clean_id(r))
+                    .or_else(|| path.strip_prefix("embed/").map(clean_id))?
             } else {
                 return None;
             };
@@ -676,11 +684,18 @@ fn embed_for(provider: &str, url: &str) -> Option<String> {
             let mut parts = path.split('/').filter(|p| !p.is_empty());
             let kind = parts.next()?;
             let id = clean_id(parts.next()?);
-            (matches!(kind, "track" | "album" | "playlist" | "episode") && !id.is_empty()).then(|| format!("https://open.spotify.com/embed/{kind}/{id}"))
+            (matches!(kind, "track" | "album" | "playlist" | "episode") && !id.is_empty())
+                .then(|| format!("https://open.spotify.com/embed/{kind}/{id}"))
         }
         "soundcloud" if host.ends_with("soundcloud.com") => {
-            let safe: String = url.chars().filter(|c| c.is_ascii_alphanumeric() || ":/._-?=&%".contains(*c)).collect();
-            Some(format!("https://w.soundcloud.com/player/?url={}", safe.replace('&', "%26")))
+            let safe: String = url
+                .chars()
+                .filter(|c| c.is_ascii_alphanumeric() || ":/._-?=&%".contains(*c))
+                .collect();
+            Some(format!(
+                "https://w.soundcloud.com/player/?url={}",
+                safe.replace('&', "%26")
+            ))
         }
         _ => None,
     }
@@ -688,5 +703,9 @@ fn embed_for(provider: &str, url: &str) -> Option<String> {
 
 /// Mã và slug blog của một thành viên (chưa có blog thì `None`; không tự tạo).
 pub async fn blog_slug_of(user_id: Uuid) -> laravel::Result<Option<(Uuid, String)>> {
-    laravel::db::table("blogs").select(("id", "slug")).filter(laravel::db::col("user_id").eq(user_id)).first::<(Uuid, String)>().await
+    laravel::db::table("blogs")
+        .select(("id", "slug"))
+        .filter(laravel::db::col("user_id").eq(user_id))
+        .first::<(Uuid, String)>()
+        .await
 }

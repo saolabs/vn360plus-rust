@@ -4,26 +4,24 @@ pub mod models;
 pub mod service;
 pub mod web_handlers;
 
-use laravel::str::Uuid;
 use laravel::auth::Authenticate;
 use laravel::db::AnyTransaction;
 use laravel::http::middleware::Throttle;
+use laravel::str::Uuid;
 use saola_kit::context::ContextRoutes;
 use saola_kit::module::SaolaModule;
 use saola_kit::tokens::SanctumGuard;
 
-use crate::models::User;
 use crate::http::saola::Page;
+use crate::models::User;
 
 /// Trang của module cho router client (xem [`Page`]).
-pub const PAGES: &[Page] = &[
-    Page::new("web.friends.index", "web.modules.friends.index").auth(),
-];
+pub const PAGES: &[Page] = &[Page::new("web.friends.index", "web.modules.friends.index").auth()];
 
 pub use block_service::BlockService;
 pub use models::{
-    FriendCircle, FriendItemDto, FriendsOverviewDto, Friendship, MemberSummaryDto,
-    PendingRequestDto, RelationshipStatusDto, UserBlock,
+    FriendCircle, FriendItemDto, FriendsOverviewDto, Friendship, MemberSummaryDto, PendingRequestDto,
+    RelationshipStatusDto, UserBlock,
 };
 pub use service::FriendService;
 
@@ -53,7 +51,8 @@ impl SaolaModule for FriendsModule {
                     auth.delete("/ban-be/{id}", web_handlers::remove).name("remove");
                     auth.put("/ban-be/{username}/nhom", web_handlers::circle).name("circle");
                     auth.post("/ban-be/{username}/chan", web_handlers::block).name("block");
-                    auth.delete("/ban-be/{username}/chan", web_handlers::unblock).name("unblock");
+                    auth.delete("/ban-be/{username}/chan", web_handlers::unblock)
+                        .name("unblock");
                 });
             });
             return;

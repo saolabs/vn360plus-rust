@@ -20,7 +20,7 @@ const DEFAULT_LOCALES: Record<string, Language> = {
 
 const locales = (): Record<string, Language> => {
     const configured = (window as any).APP_CONFIGS?.view?.systemData?.__site__?.locales;
-    return (configured && Object.keys(configured).length > 0) ? configured : DEFAULT_LOCALES;
+    return configured && Object.keys(configured).length > 0 ? configured : DEFAULT_LOCALES;
 };
 
 let activePathname = location.pathname;
@@ -63,12 +63,13 @@ export default defineBundle({
         site_url: siteUrl,
         site_locale: () => resolvePath()[0],
         site_slug: () => resolvePath()[1],
-        site_languages: () => Object.entries(locales()).map(([locale, language]) => ({
-            locale,
-            label: language.label,
-            url: siteUrl(resolvePath()[1], locale),
-            current: locale === resolvePath()[0],
-        })),
+        site_languages: () =>
+            Object.entries(locales()).map(([locale, language]) => ({
+                locale,
+                label: language.label,
+                url: siteUrl(resolvePath()[1], locale),
+                current: locale === resolvePath()[0],
+            })),
     },
     boot(app) {
         bindCopyButtons();
@@ -109,7 +110,10 @@ export default defineBundle({
             for (const link of document.querySelectorAll<HTMLAnchorElement>('.y360-nav a')) {
                 const path = link.pathname;
                 // Nhóm và Đánh giá là mục con của Cộng đồng.
-                const current = path === '/cong-dong' ? location.pathname.replace(/^\/(nhom|danh-gia)(?=\/|$)/, path) : location.pathname;
+                const current =
+                    path === '/cong-dong'
+                        ? location.pathname.replace(/^\/(nhom|danh-gia)(?=\/|$)/, path)
+                        : location.pathname;
                 if (current === path || current.startsWith(`${path}/`)) {
                     link.setAttribute('aria-current', 'page');
                 } else {
@@ -119,7 +123,11 @@ export default defineBundle({
             showFlash();
             if (landingAnchor) {
                 let id = landingAnchor;
-                try { id = decodeURIComponent(id); } catch { /* neo hỏng: dùng nguyên văn */ }
+                try {
+                    id = decodeURIComponent(id);
+                } catch {
+                    /* neo hỏng: dùng nguyên văn */
+                }
                 const target = document.getElementById(id);
                 if (target) {
                     landingAnchor = '';

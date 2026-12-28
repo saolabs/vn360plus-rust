@@ -7,14 +7,21 @@ use std::io::Cursor;
 
 fn png() -> Vec<u8> {
     let mut buf = Vec::new();
-    DynamicImage::ImageRgb8(RgbImage::new(64, 48)).write_to(&mut Cursor::new(&mut buf), ImageFormat::Png).unwrap();
+    DynamicImage::ImageRgb8(RgbImage::new(64, 48))
+        .write_to(&mut Cursor::new(&mut buf), ImageFormat::Png)
+        .unwrap();
     buf
 }
 
 async fn register(app: &Application, username: &str) -> TestResponse {
     let res = app
         .post("/dang-ky")
-        .form([("username", username), ("email", &format!("{username}@example.com")), ("password", "secret123"), ("display_name", username)])
+        .form([
+            ("username", username),
+            ("email", &format!("{username}@example.com")),
+            ("password", "secret123"),
+            ("display_name", username),
+        ])
         .await;
     res.assert_redirect();
     res
@@ -58,17 +65,31 @@ async fn tai_anh_xem_album_binh_luan_va_quyen_xem(app: Application) -> laravel::
     // người lạ thấy ảnh ở trang album do server render
     let trang = html(&app, "/anh_chu/album").await;
     trang.assert_ok();
-    assert!(plain(&trang).contains("Đà Lạt"), "{}", plain(&trang).chars().take(1500).collect::<String>());
+    assert!(
+        plain(&trang).contains("Đà Lạt"),
+        "{}",
+        plain(&trang).chars().take(1500).collect::<String>()
+    );
     let envelope = app.get("/anh_chu/album").header("x-saola-client", "2").await;
-    envelope.assert_json_path("view", "web.modules.media.album").assert_json_count_at("data.photos", 1);
-    let photo_url = envelope.json()["data"]["photos"][0]["page_url"].as_str().unwrap().to_owned();
+    envelope
+        .assert_json_path("view", "web.modules.media.album")
+        .assert_json_count_at("data.photos", 1);
+    let photo_url = envelope.json()["data"]["photos"][0]["page_url"]
+        .as_str()
+        .unwrap()
+        .to_owned();
     let photo_id = envelope.json()["data"]["photos"][0]["id"].as_str().unwrap().to_owned();
 
     // trang blog cá nhân trỏ ảnh về /{username}/album/{photo_id}, còn /{username}/album/{slug} chuyển sang ?album={slug}
     let portal = app.get("/anh_chu").header("x-saola-client", "2").await;
-    let portal_photo_url = portal.json()["data"]["photos"][0]["page_url"].as_str().unwrap().to_owned();
+    let portal_photo_url = portal.json()["data"]["photos"][0]["page_url"]
+        .as_str()
+        .unwrap()
+        .to_owned();
     assert_eq!(portal_photo_url, format!("/anh_chu/album/{photo_id}"));
-    app.get(format!("/anh_chu/album/{album_slug}")).await.assert_redirect_to(&to);
+    app.get(format!("/anh_chu/album/{album_slug}"))
+        .await
+        .assert_redirect_to(&to);
     html(&app, "/anh_chu/album/khong-ton-tai").await.assert_not_found();
 
     // trang ảnh + bình luận của khách
@@ -83,7 +104,11 @@ async fn tai_anh_xem_album_binh_luan_va_quyen_xem(app: Application) -> laravel::
     assert!(p.contains("Ảnh đẹp quá"), "{p}");
     assert!(!p.contains("<b>x</b>"));
     // khách vừa bình luận được xoá lời bình của mình
-    let env = app.get(&photo_url).with_cookies_from(&khach).header("x-saola-client", "2").await;
+    let env = app
+        .get(&photo_url)
+        .with_cookies_from(&khach)
+        .header("x-saola-client", "2")
+        .await;
     assert_eq!(env.json()["data"]["photoComments"][0]["can_delete"], true);
 
     // chủ đổi album sang riêng tư → người lạ không còn thấy ảnh, trang ảnh 404
@@ -94,45 +119,95 @@ async fn tai_anh_xem_album_binh_luan_va_quyen_xem(app: Application) -> laravel::
         .assert_redirect();
     let an = app.get("/anh_chu/album").header("x-saola-client", "2").await;
     an.assert_json_count_at("data.photos", 0);
-    app.get(&photo_url).header("accept", "text/html").await.assert_not_found();
-    html(&app, &format!("/anh_chu/album/{album_slug}")).await.assert_not_found();
+    app.get(&photo_url)
+        .header("accept", "text/html")
+        .await
+        .assert_not_found();
+    html(&app, &format!("/anh_chu/album/{album_slug}"))
+        .await
+        .assert_not_found();
     // chủ vẫn thấy
-    app.get("/anh_chu/album").with_cookies_from(&chu).header("x-saola-client", "2").await.assert_json_count_at("data.photos", 1);
-    app.get(format!("/anh_chu/album/{album_slug}")).with_cookies_from(&chu).await.assert_redirect_to(&to);
+    app.get("/anh_chu/album")
+        .with_cookies_from(&chu)
+        .header("x-saola-client", "2")
+        .await
+        .assert_json_count_at("data.photos", 1);
+    app.get(format!("/anh_chu/album/{album_slug}"))
+        .with_cookies_from(&chu)
+        .await
+        .assert_redirect_to(&to);
 
     // người lạ không được tải ảnh lên / quản lý album
-    app.get("/cai-dat-blog/quan-ly-album").header("accept", "application/json").await.assert_unauthorized();
+    app.get("/cai-dat-blog/quan-ly-album")
+        .header("accept", "application/json")
+        .await
+        .assert_unauthorized();
     Ok(())
 }
 
 #[laravel::test]
 async fn quan_ly_album_them_sua_xoa(app: Application) -> laravel::Result<()> {
     let chu = register(&app, "qla_chu").await;
-    app.post("/cai-dat-blog/quan-ly-album").with_cookies_from(&chu).form([("name", "Du lịch hè"), ("category", "Du lịch")]).await.assert_redirect();
-    let trang = app.get("/cai-dat-blog/quan-ly-album").with_cookies_from(&chu).header("x-saola-client", "2").await;
-    trang.assert_json_path("view", "web.modules.media.album-manage").assert_json_count_at("data.albums", 1).assert_json_path("data.albums.0.category", "Du lịch");
+    app.post("/cai-dat-blog/quan-ly-album")
+        .with_cookies_from(&chu)
+        .form([("name", "Du lịch hè"), ("category", "Du lịch")])
+        .await
+        .assert_redirect();
+    let trang = app
+        .get("/cai-dat-blog/quan-ly-album")
+        .with_cookies_from(&chu)
+        .header("x-saola-client", "2")
+        .await;
+    trang
+        .assert_json_path("view", "web.modules.media.album-manage")
+        .assert_json_count_at("data.albums", 1)
+        .assert_json_path("data.albums.0.category", "Du lịch");
 
     app.put("/cai-dat-blog/quan-ly-album")
         .with_cookies_from(&chu)
-        .form([("album", "Du lịch hè"), ("name", "Hè 2026"), ("category", "Gia đình"), ("visibility", "friends"), ("position", "3")])
+        .form([
+            ("album", "Du lịch hè"),
+            ("name", "Hè 2026"),
+            ("category", "Gia đình"),
+            ("visibility", "friends"),
+            ("position", "3"),
+        ])
         .await
         .assert_redirect();
-    let sua = app.get("/cai-dat-blog/quan-ly-album").with_cookies_from(&chu).header("x-saola-client", "2").await;
-    sua.assert_json_path("data.albums.0.name", "Hè 2026").assert_json_path("data.albums.0.visibility", "friends").assert_json_path("data.albums.0.position", 3);
+    let sua = app
+        .get("/cai-dat-blog/quan-ly-album")
+        .with_cookies_from(&chu)
+        .header("x-saola-client", "2")
+        .await;
+    sua.assert_json_path("data.albums.0.name", "Hè 2026")
+        .assert_json_path("data.albums.0.visibility", "friends")
+        .assert_json_path("data.albums.0.position", 3);
 
     // trang hiển thị SSR
     let h = html(&app, "/cai-dat-blog/quan-ly-album").with_cookies_from(&chu).await;
     assert!(plain(&h).contains("Hè 2026"));
 
-    app.delete("/cai-dat-blog/quan-ly-album").with_cookies_from(&chu).form([("album", "Hè 2026")]).await.assert_redirect();
-    app.get("/cai-dat-blog/quan-ly-album").with_cookies_from(&chu).header("x-saola-client", "2").await.assert_json_count_at("data.albums", 0);
+    app.delete("/cai-dat-blog/quan-ly-album")
+        .with_cookies_from(&chu)
+        .form([("album", "Hè 2026")])
+        .await
+        .assert_redirect();
+    app.get("/cai-dat-blog/quan-ly-album")
+        .with_cookies_from(&chu)
+        .header("x-saola-client", "2")
+        .await
+        .assert_json_count_at("data.albums", 0);
     Ok(())
 }
 
 #[laravel::test]
 async fn trinh_soan_bai_tai_anh_tra_json_de_chen(app: Application) -> laravel::Result<()> {
     // khách: phải đăng nhập
-    app.post("/cai-dat-blog/media").header("accept", "application/json").attach("file", Attachment::from_data(png(), "x.png")).await.assert_unauthorized();
+    app.post("/cai-dat-blog/media")
+        .header("accept", "application/json")
+        .attach("file", Attachment::from_data(png(), "x.png"))
+        .await
+        .assert_unauthorized();
 
     let chu = register(&app, "soan_anh").await;
     let up = app
@@ -142,7 +217,10 @@ async fn trinh_soan_bai_tai_anh_tra_json_de_chen(app: Application) -> laravel::R
         .attach("file", Attachment::from_data(png(), "khoi.png"))
         .form([("kind", "image")])
         .await;
-    up.assert_created().assert_json_path("ok", true).assert_json_path("width", 64).assert_json_path("height", 48);
+    up.assert_created()
+        .assert_json_path("ok", true)
+        .assert_json_path("width", 64)
+        .assert_json_path("height", 48);
     let url = up.json()["url"].as_str().unwrap().to_owned();
     assert!(!url.is_empty());
 

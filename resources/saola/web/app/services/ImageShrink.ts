@@ -26,7 +26,9 @@ export async function isAnimated(file: File): Promise<boolean> {
     if (file.type !== 'image/png' && file.type !== 'image/webp') return false;
     const head = new Uint8Array(await file.slice(0, 64 * 1024).arrayBuffer());
     const text = new TextDecoder('latin1').decode(head);
-    return file.type === 'image/webp' ? text.slice(12, 16) === 'VP8X' && (head[20] & 2) !== 0 : text.split('IDAT')[0].includes('acTL');
+    return file.type === 'image/webp'
+        ? text.slice(12, 16) === 'VP8X' && (head[20] & 2) !== 0
+        : text.split('IDAT')[0].includes('acTL');
 }
 
 /** Lý do không được tải lên; rỗng là được. */
@@ -75,46 +77,63 @@ export function bindImageShrink(root: Document = document): void {
     const done = new WeakSet<HTMLInputElement>();
     const pending = new Map<HTMLInputElement, HTMLFormElement | null>();
 
-    root.addEventListener('change', (event) => {
-        const input = event.target as HTMLInputElement;
-        if (!(input instanceof HTMLInputElement) || input.type !== 'file' || !/(image|audio)\//.test(input.accept)
-            || !input.closest('.y360-shell') || !input.files?.length) return;
-        if (done.delete(input)) return; // sự kiện do chính mình phát lại
-        event.stopImmediatePropagation();
-        pending.set(input, input.form);
-        const kind = input.name === 'cursor_image' ? 'cursor' : input.accept.includes('image/') ? 'image' : 'audio';
-        const prepare = async (original: File) => {
-            const file = kind === 'image' ? await shrink(original) : original;
-            return { file, reason: await refuse(file, kind) };
-        };
-        void Promise.all([...input.files].map(prepare)).then((results) => {
-            const files = results.map(({ file }) => file);
-            const bad = results.filter(({ reason }) => reason);
-            pending.delete(input);
-            if (bad.length) {
-                input.value = '';
-                toast('Không tải lên được:\n' + bad.map(({ file, reason }) => `${file.name}: ${reason}.`).join('\n'), 'error');
+    root.addEventListener(
+        'change',
+        (event) => {
+            const input = event.target as HTMLInputElement;
+            if (
+                !(input instanceof HTMLInputElement) ||
+                input.type !== 'file' ||
+                !/(image|audio)\//.test(input.accept) ||
+                !input.closest('.y360-shell') ||
+                !input.files?.length
+            )
                 return;
-            }
-            const list = new DataTransfer();
-            files.forEach((file) => list.items.add(file));
-            input.files = list.files;
-            done.add(input);
-            input.dispatchEvent(new Event('change', { bubbles: true }));
-        });
-    }, true);
+            if (done.delete(input)) return; // sự kiện do chính mình phát lại
+            event.stopImmediatePropagation();
+            pending.set(input, input.form);
+            const kind = input.name === 'cursor_image' ? 'cursor' : input.accept.includes('image/') ? 'image' : 'audio';
+            const prepare = async (original: File) => {
+                const file = kind === 'image' ? await shrink(original) : original;
+                return { file, reason: await refuse(file, kind) };
+            };
+            void Promise.all([...input.files].map(prepare)).then((results) => {
+                const files = results.map(({ file }) => file);
+                const bad = results.filter(({ reason }) => reason);
+                pending.delete(input);
+                if (bad.length) {
+                    input.value = '';
+                    toast(
+                        'Không tải lên được:\n' + bad.map(({ file, reason }) => `${file.name}: ${reason}.`).join('\n'),
+                        'error',
+                    );
+                    return;
+                }
+                const list = new DataTransfer();
+                files.forEach((file) => list.items.add(file));
+                input.files = list.files;
+                done.add(input);
+                input.dispatchEvent(new Event('change', { bubbles: true }));
+            });
+        },
+        true,
+    );
 
     // Bấm lưu khi ảnh chưa xử lý xong: chờ rồi gửi lại.
-    root.addEventListener('submit', (event) => {
-        const form = event.target as HTMLFormElement;
-        if (![...pending.values()].includes(form)) return;
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        const submitter = (event as SubmitEvent).submitter;
-        const wait = window.setInterval(() => {
-            if ([...pending.values()].includes(form)) return;
-            window.clearInterval(wait);
-            if (form.isConnected) form.requestSubmit(submitter);
-        }, 100);
-    }, true);
+    root.addEventListener(
+        'submit',
+        (event) => {
+            const form = event.target as HTMLFormElement;
+            if (![...pending.values()].includes(form)) return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            const submitter = (event as SubmitEvent).submitter;
+            const wait = window.setInterval(() => {
+                if ([...pending.values()].includes(form)) return;
+                window.clearInterval(wait);
+                if (form.isConnected) form.requestSubmit(submitter);
+            }, 100);
+        },
+        true,
+    );
 }

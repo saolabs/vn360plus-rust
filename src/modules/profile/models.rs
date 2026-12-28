@@ -1,6 +1,6 @@
-use laravel::str::Uuid;
 use laravel::db::FromRow;
 use laravel::model::model;
+use laravel::str::Uuid;
 use laravel::time::{Timestamp, civil};
 use serde::Serialize;
 use serde_json::Value;

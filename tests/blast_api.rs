@@ -38,8 +38,7 @@ async fn make_friends(app: &Application, token_a: &str, username_b: &str, token_
 async fn blast_crud_validation_options_and_friend_feed(app: Application) -> laravel::Result<()> {
     let (owner_token, _owner_id) = register_user(&app, "tu_hao", "tuhao@example.com").await;
     let (friend_token, _friend_id) = register_user(&app, "hong_ha", "hongha@example.com").await;
-    let (stranger_token, _stranger_id) =
-        register_user(&app, "nguoi_la", "nguoila@example.com").await;
+    let (stranger_token, _stranger_id) = register_user(&app, "nguoi_la", "nguoila@example.com").await;
 
     make_friends(&app, &owner_token, "hong_ha", &friend_token).await;
 
@@ -144,17 +143,13 @@ async fn blast_crud_validation_options_and_friend_feed(app: Application) -> lara
         .await
         .assert_ok();
 
-    app.get(format!("/api/blasts/{b1_id}"))
-        .await
-        .assert_not_found();
+    app.get(format!("/api/blasts/{b1_id}")).await.assert_not_found();
 
     Ok(())
 }
 
 #[laravel::test]
-async fn blast_replies_enforce_blocks_and_deletion_permissions(
-    app: Application,
-) -> laravel::Result<()> {
+async fn blast_replies_enforce_blocks_and_deletion_permissions(app: Application) -> laravel::Result<()> {
     let (owner_token, _owner_id) = register_user(&app, "chu_blast", "chublast@example.com").await;
     let (friend_a_token, _a_id) = register_user(&app, "ban_mot", "banmot@example.com").await;
     let (friend_b_token, _b_id) = register_user(&app, "ban_hai", "banhai@example.com").await;

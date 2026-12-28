@@ -1,7 +1,7 @@
 pub mod google;
 pub mod handlers;
-pub mod service;
 pub mod password_reset;
+pub mod service;
 pub mod web_handlers;
 
 use laravel::auth::Authenticate;
@@ -10,8 +10,8 @@ use saola_kit::context::ContextRoutes;
 use saola_kit::module::SaolaModule;
 use saola_kit::tokens::SanctumGuard;
 
-use crate::models::User;
 use crate::http::saola::Page;
+use crate::models::User;
 
 /// Trang của module cho router client (xem [`Page`]).
 pub const PAGES: &[Page] = &[
@@ -55,8 +55,7 @@ impl SaolaModule for AuthModule {
                     .middleware(Throttle::per_minute(10).bucket("web-auth-reset"))
                     .name("reset.store");
 
-                m.get("/dang-ky", web_handlers::show_register)
-                    .name("register");
+                m.get("/dang-ky", web_handlers::show_register).name("register");
                 m.post("/dang-ky", web_handlers::register)
                     .middleware(Throttle::per_minute(20).bucket("web-auth-register"))
                     .name("register.store");

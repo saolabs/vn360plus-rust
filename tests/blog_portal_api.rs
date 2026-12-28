@@ -23,9 +23,7 @@ async fn register_user(app: &Application, username: &str, email: &str) -> (Strin
 }
 
 #[laravel::test]
-async fn theme_sanitization_and_theme_css_endpoint_serve_scoped_css(
-    app: Application,
-) -> laravel::Result<()> {
+async fn theme_sanitization_and_theme_css_endpoint_serve_scoped_css(app: Application) -> laravel::Result<()> {
     let (owner_token, _owner_id) = register_user(&app, "css_owner", "cssowner@example.com").await;
 
     // 1. Portal bootstrap initializes theme and 22 default modules
@@ -39,7 +37,10 @@ async fn theme_sanitization_and_theme_css_endpoint_serve_scoped_css(
         .assert_json_count_at("data.portal.modules", 22)
         .assert_json_path("data.portal.theme.base_preset_id", "classic");
 
-    let blog_id = portal_res.json()["data"]["portal"]["blog"]["id"].as_str().unwrap().to_owned();
+    let blog_id = portal_res.json()["data"]["portal"]["blog"]["id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
 
     // 2. PUT /api/blog/theme sanitizes custom CSS + stores design tokens + emits warnings for blocked constructs
     let dirty_css = r#"
@@ -49,7 +50,8 @@ async fn theme_sanitization_and_theme_css_endpoint_serve_scoped_css(
         BODY.blog_my { opacity: 0.92; }
         .own { background-image: url(APP_URL/storage/y360/own.webp); }
         .other { background-image: url(https://other.example/a.png); }
-    "#.replace("APP_URL", laravel::config().app.url.trim_end_matches('/'));
+    "#
+    .replace("APP_URL", laravel::config().app.url.trim_end_matches('/'));
     let update_res = app
         .put("/api/blog/theme")
         .header("authorization", format!("Bearer {owner_token}"))
@@ -67,10 +69,7 @@ async fn theme_sanitization_and_theme_css_endpoint_serve_scoped_css(
         .assert_json_path("data.theme.base_preset_id", "plus-purple")
         .assert_json_path("data.theme.design_tokens.blog_bg_color", "#221133");
 
-    let warnings = update_res.json()["data"]["warnings"]
-        .as_array()
-        .unwrap()
-        .len();
+    let warnings = update_res.json()["data"]["warnings"].as_array().unwrap().len();
     assert!(warnings >= 3);
 
     let css_url = update_res.json()["data"]["theme"]["theme_css_url"]
@@ -103,11 +102,8 @@ async fn theme_sanitization_and_theme_css_endpoint_serve_scoped_css(
 }
 
 #[laravel::test]
-async fn portal_layout_save_undo_and_custom_modules_cap(
-    app: Application,
-) -> laravel::Result<()> {
-    let (owner_token, _owner_id) =
-        register_user(&app, "portal_owner", "portalowner@example.com").await;
+async fn portal_layout_save_undo_and_custom_modules_cap(app: Application) -> laravel::Result<()> {
+    let (owner_token, _owner_id) = register_user(&app, "portal_owner", "portalowner@example.com").await;
 
     // 1. Save layout switching preset to 2col_wide_narrow + module override
     let layout_res = app
@@ -201,9 +197,7 @@ async fn portal_layout_save_undo_and_custom_modules_cap(
 }
 
 #[laravel::test]
-async fn favorites_daily_stats_and_blog_reports_with_admin_moderation(
-    app: Application,
-) -> laravel::Result<()> {
+async fn favorites_daily_stats_and_blog_reports_with_admin_moderation(app: Application) -> laravel::Result<()> {
     let (admin_token, admin_id) = register_user(&app, "mod_admin", "modadmin@example.com").await;
     let (owner_token, _owner_id) = register_user(&app, "nha_van", "nhavan@example.com").await;
     let (friend_token, _friend_id) = register_user(&app, "doc_gia", "docgia@example.com").await;
@@ -227,8 +221,7 @@ async fn favorites_daily_stats_and_blog_reports_with_admin_moderation(
         .await?;
 
         let admin_user = User::find_or_fail(admin_id.parse::<laravel::str::Uuid>().unwrap()).await?;
-        mgr.assign_roles(&admin_user, &[RoleRef::from(&mod_role)])
-            .await?;
+        mgr.assign_roles(&admin_user, &[RoleRef::from(&mod_role)]).await?;
         Ok::<_, laravel::Error>(())
     })
     .await?;

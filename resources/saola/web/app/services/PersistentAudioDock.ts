@@ -208,7 +208,10 @@ class PersistentAudioDockManager {
             frame.style.minHeight = '200px';
             frame.style.border = '0';
             frame.style.borderRadius = '4px';
-            frame.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture');
+            frame.setAttribute(
+                'allow',
+                'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture',
+            );
             frame.setAttribute('allowfullscreen', '');
             frame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
             body.appendChild(frame);
@@ -279,7 +282,9 @@ class PersistentAudioDockManager {
         const initVisualizer = () => {
             try {
                 if (!this.audioCtx) {
-                    const AudioCtor = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+                    const AudioCtor =
+                        window.AudioContext ||
+                        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
                     if (!AudioCtor) return;
                     this.audioCtx = new AudioCtor();
                     const src = this.audioCtx.createMediaElementSource(audio);

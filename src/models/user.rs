@@ -1,7 +1,7 @@
-use laravel::str::Uuid;
 use laravel::auth::{Authenticatable, RememberToken};
 use laravel::hash::PasswordHash;
 use laravel::model::{Faker, IntoCreate, create, factory, model};
+use laravel::str::Uuid;
 use laravel::time::Timestamp;
 use saola_permission::{PermissionSubject, SubjectId};
 

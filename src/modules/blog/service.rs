@@ -1,6 +1,6 @@
-use laravel::str::Uuid;
 use laravel::db::{self, Builder, col};
 use laravel::pagination::Paginator;
+use laravel::str::Uuid;
 use laravel::{Result, abort};
 
 use crate::models::User;
@@ -9,8 +9,17 @@ use crate::modules::friends::{BlockService, FriendService};
 use super::models::{Blog, FolderCount, LinkedPost, PostDetail, PostSummary, Tag};
 
 pub(super) const POST_SUMMARY: [&str; 11] = [
-    "id", "author_id", "folder_id", "title", "slug", "excerpt",
-    "visibility", "mood", "view_count", "is_highlighted", "published_at",
+    "id",
+    "author_id",
+    "folder_id",
+    "title",
+    "slug",
+    "excerpt",
+    "visibility",
+    "mood",
+    "view_count",
+    "is_highlighted",
+    "published_at",
 ];
 
 /// Bộ lọc danh sách bài của một blog (cùng các tham số mà trang `/{username}/blog` nhận trên query string).
@@ -32,8 +41,12 @@ fn month_range(month: &str) -> Option<(laravel::time::Timestamp, laravel::time::
         return None;
     }
     let (ny, nm) = if mon == 12 { (year + 1, 1) } else { (year, mon + 1) };
-    let start = format!("{year:04}-{mon:02}-01T00:00:00Z").parse::<laravel::time::Timestamp>().ok()?;
-    let end = format!("{ny:04}-{nm:02}-01T00:00:00Z").parse::<laravel::time::Timestamp>().ok()?;
+    let start = format!("{year:04}-{mon:02}-01T00:00:00Z")
+        .parse::<laravel::time::Timestamp>()
+        .ok()?;
+    let end = format!("{ny:04}-{nm:02}-01T00:00:00Z")
+        .parse::<laravel::time::Timestamp>()
+        .ok()?;
     Some((start, end))
 }
 
@@ -93,9 +106,7 @@ pub async fn index(
 
     if let Some(tag_slug) = filter.tag.map(str::trim).filter(|s| !s.is_empty()) {
         let normalized_tag = tag_slug.to_ascii_lowercase();
-        let matching_tags = db::table("tags")
-            .select(["id"])
-            .filter(col("slug").eq(normalized_tag));
+        let matching_tags = db::table("tags").select(["id"]).filter(col("slug").eq(normalized_tag));
         let post_ids = db::table("post_tag")
             .select(["post_id"])
             .filter(col("tag_id").is_in(matching_tags));
@@ -136,14 +147,21 @@ pub enum PostLookup {
 }
 
 pub async fn show(blog: &Blog, viewer: Option<Uuid>, post_param: &str) -> Result<PostLookup> {
-    if let Some(post) = visible_posts(blog, viewer).await?.filter(col("slug").eq(post_param)).first::<PostDetail>().await? {
+    if let Some(post) = visible_posts(blog, viewer)
+        .await?
+        .filter(col("slug").eq(post_param))
+        .first::<PostDetail>()
+        .await?
+    {
         return Ok(PostLookup::Found(post));
     }
     let old_slug: Option<Uuid> = db::table("post_slug_redirects")
         .filter(col("blog_id").eq(blog.id) & col("slug").eq(post_param))
         .value("post_id")
         .await?;
-    let id = old_slug.or_else(|| post_id_from_param(post_param)).ok_or_else(|| abort(404))?;
+    let id = old_slug
+        .or_else(|| post_id_from_param(post_param))
+        .ok_or_else(|| abort(404))?;
     visible_posts(blog, viewer)
         .await?
         .filter(col("id").eq(id))
@@ -192,8 +210,7 @@ pub fn post_url_of(username: &str, slug: &str) -> String {
 }
 
 pub(super) async fn visible_posts(blog: &Blog, viewer: Option<Uuid>) -> Result<Builder> {
-    let posts = db::table("posts")
-        .filter(col("blog_id").eq(blog.id) & col("deleted_at").is_null());
+    let posts = db::table("posts").filter(col("blog_id").eq(blog.id) & col("deleted_at").is_null());
 
     if viewer == Some(blog.user_id) {
         return Ok(posts);
@@ -215,10 +232,7 @@ pub(super) async fn visible_posts(blog: &Blog, viewer: Option<Uuid>) -> Result<B
         }
     }
 
-    Ok(posts.filter(
-        col("visibility").is_in(audience)
-            & col("published_at").le(laravel::now().timestamp()),
-    ))
+    Ok(posts.filter(col("visibility").is_in(audience) & col("published_at").le(laravel::now().timestamp())))
 }
 
 /// Thư mục của blog kèm số bài người xem thấy được (thư mục rỗng vẫn có mặt với 0 bài).
@@ -226,8 +240,17 @@ pub async fn folder_counts(blog: &Blog, viewer: Option<Uuid>) -> Result<Vec<Fold
     let folders = super::write_service::list_folders(blog.id).await?;
     let mut out = Vec::with_capacity(folders.len());
     for folder in folders {
-        let count = visible_posts(blog, viewer).await?.filter(col("folder_id").eq(folder.id)).count().await?;
-        out.push(FolderCount { id: folder.id, name: folder.name, slug: folder.slug, count });
+        let count = visible_posts(blog, viewer)
+            .await?
+            .filter(col("folder_id").eq(folder.id))
+            .count()
+            .await?;
+        out.push(FolderCount {
+            id: folder.id,
+            name: folder.name,
+            slug: folder.slug,
+            count,
+        });
     }
     Ok(out)
 }
@@ -266,7 +289,11 @@ pub async fn tags_for_posts(ids: &[Uuid]) -> Result<std::collections::HashMap<Uu
         .get::<Row>()
         .await?;
     for row in rows {
-        map.entry(row.post_id).or_default().push(Tag { id: row.id, name: row.name, slug: row.slug });
+        map.entry(row.post_id).or_default().push(Tag {
+            id: row.id,
+            name: row.name,
+            slug: row.slug,
+        });
     }
     Ok(map)
 }
@@ -338,13 +365,28 @@ pub struct RecentComment {
 
 pub async fn recent_comments(blog: &Blog, viewer: Option<Uuid>, limit: u64) -> Result<Vec<RecentComment>> {
     let mut query = db::table("comments")
-        .select(["comments.id", "comments.post_id", "comments.author_id", "comments.body", "comments.created_at", "posts.title", "posts.slug"])
+        .select([
+            "comments.id",
+            "comments.post_id",
+            "comments.author_id",
+            "comments.body",
+            "comments.created_at",
+            "posts.title",
+            "posts.slug",
+        ])
         .join("posts", col("posts.id").eq(col("comments.post_id")))
-        .filter(col("posts.blog_id").eq(blog.id) & col("comments.deleted_at").is_null() & col("posts.deleted_at").is_null());
+        .filter(
+            col("posts.blog_id").eq(blog.id) & col("comments.deleted_at").is_null() & col("posts.deleted_at").is_null(),
+        );
     if viewer != Some(blog.user_id) {
-        query = query.filter(col("posts.visibility").eq("public") & col("posts.published_at").le(laravel::now().timestamp()));
+        query = query
+            .filter(col("posts.visibility").eq("public") & col("posts.published_at").le(laravel::now().timestamp()));
     }
-    query.order_by(col("comments.id").desc()).limit(limit).get::<RecentComment>().await
+    query
+        .order_by(col("comments.id").desc())
+        .limit(limit)
+        .get::<RecentComment>()
+        .await
 }
 
 /// Mọi bài chưa xóa của blog (kể cả riêng tư, hẹn giờ) cho chức năng xuất dữ liệu của chính chủ.
@@ -358,11 +400,20 @@ pub async fn all_posts_for_export(blog: &Blog) -> Result<Vec<PostDetail>> {
 
 /// Bài nổi bật (do quản trị đánh dấu).
 pub async fn is_highlighted(post_id: Uuid) -> laravel::Result<bool> {
-    Ok(laravel::db::table("posts").select(("is_highlighted",)).filter(laravel::db::col("id").eq(post_id)).first::<(bool,)>().await?.map(|r| r.0).unwrap_or(false))
+    Ok(laravel::db::table("posts")
+        .select(("is_highlighted",))
+        .filter(laravel::db::col("id").eq(post_id))
+        .first::<(bool,)>()
+        .await?
+        .map(|r| r.0)
+        .unwrap_or(false))
 }
 
 pub async fn set_highlighted(post_id: Uuid, highlighted: bool) -> laravel::Result<()> {
     let now = laravel::now();
-    laravel::db::table("posts").filter(laravel::db::col("id").eq(post_id)).update(laravel::db::values! { is_highlighted: highlighted, updated_at: &now }).await?;
+    laravel::db::table("posts")
+        .filter(laravel::db::col("id").eq(post_id))
+        .update(laravel::db::values! { is_highlighted: highlighted, updated_at: &now })
+        .await?;
     Ok(())
 }

@@ -13,8 +13,8 @@ use saola_kit::context::ContextRoutes;
 use saola_kit::module::SaolaModule;
 use saola_kit::tokens::SanctumGuard;
 
-use crate::models::User;
 use crate::http::saola::Page;
+use crate::models::User;
 
 /// Trang của module cho router client (xem [`Page`]).
 pub const PAGES: &[Page] = &[
@@ -24,8 +24,8 @@ pub const PAGES: &[Page] = &[
 
 pub use lists::{LIST_TYPES, ListService};
 pub use models::{
-    MemberSummaryDto, MyProfileDto, PreferencesDto, ProfileVisit, PublicProfileDto, Testimonial,
-    TestimonialDto, UserList, UserListDto, UserPreference, UserProfile, VisitorDto,
+    MemberSummaryDto, MyProfileDto, PreferencesDto, ProfileVisit, PublicProfileDto, Testimonial, TestimonialDto,
+    UserList, UserListDto, UserPreference, UserProfile, VisitorDto,
 };
 pub use service::{ProfileService, ProfileUpdateData};
 pub use testimonials::TestimonialService;
@@ -59,8 +59,7 @@ impl SaolaModule for ProfileModule {
                     auth.put("/users/password", web_account::update_password)
                         .middleware(Throttle::per_minute(10).bucket("web-account-password"))
                         .name("account.password");
-                    auth.get("/cai-dat", web_handlers::settings_page)
-                        .name("settings");
+                    auth.get("/cai-dat", web_handlers::settings_page).name("settings");
                     auth.put("/cai-dat", web_handlers::update_settings)
                         .middleware(Throttle::per_minute(30).bucket("web-profile-update"))
                         .name("settings.update");

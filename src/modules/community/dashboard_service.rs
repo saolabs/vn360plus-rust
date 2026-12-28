@@ -1,7 +1,7 @@
 //! Dữ liệu bảng tin của thành viên: dòng bài của tôi và bạn bè, số liệu cá nhân, hoạt động mới trên blog.
 //! Chỉ truy vấn; việc trình bày (nhãn, URL, HTML) ở lớp handler của từng context.
-use laravel::str::Uuid;
 use laravel::db;
+use laravel::str::Uuid;
 use laravel::time::Timestamp;
 
 #[derive(Debug, Clone, laravel::db::FromRow)]
@@ -47,7 +47,6 @@ pub struct BlogRow {
     pub slug: String,
 }
 
-
 /// Bài của tôi (mọi mức) và của bạn bè (công khai/bạn bè), đã xuất bản, mới nhất trước.
 pub async fn feed_posts(uid: Uuid, now: Timestamp) -> laravel::Result<Vec<FeedPostRow>> {
     let posts = db::query!(
@@ -74,13 +73,31 @@ pub struct MyOverview {
 }
 
 pub async fn my_overview(uid: Uuid) -> laravel::Result<MyOverview> {
-    let blog = db::query!("SELECT id, slug FROM blogs WHERE user_id = {uid} LIMIT 1").select_as::<BlogRow>().await?.pop();
-    let post_stats = db::query!("SELECT COUNT(*)::bigint AS total FROM posts WHERE author_id = {uid} AND deleted_at IS NULL").select_one_as::<CountRow>().await?.map(|r| r.total).unwrap_or(0);
-    let views = db::query!("SELECT COALESCE(SUM(view_count), 0)::bigint AS total FROM posts WHERE author_id = {uid} AND deleted_at IS NULL").select_one_as::<CountRow>().await?.map(|r| r.total).unwrap_or(0);
+    let blog = db::query!("SELECT id, slug FROM blogs WHERE user_id = {uid} LIMIT 1")
+        .select_as::<BlogRow>()
+        .await?
+        .pop();
+    let post_stats =
+        db::query!("SELECT COUNT(*)::bigint AS total FROM posts WHERE author_id = {uid} AND deleted_at IS NULL")
+            .select_one_as::<CountRow>()
+            .await?
+            .map(|r| r.total)
+            .unwrap_or(0);
+    let views = db::query!(
+        "SELECT COALESCE(SUM(view_count), 0)::bigint AS total FROM posts WHERE author_id = {uid} AND deleted_at IS NULL"
+    )
+    .select_one_as::<CountRow>()
+    .await?
+    .map(|r| r.total)
+    .unwrap_or(0);
     let guestbook = match &blog {
         Some(b) => {
             let bid = b.id;
-            db::query!("SELECT COUNT(*)::bigint AS total FROM guestbook_entries WHERE blog_id = {bid}").select_one_as::<CountRow>().await?.map(|r| r.total).unwrap_or(0)
+            db::query!("SELECT COUNT(*)::bigint AS total FROM guestbook_entries WHERE blog_id = {bid}")
+                .select_one_as::<CountRow>()
+                .await?
+                .map(|r| r.total)
+                .unwrap_or(0)
         }
         None => 0,
     };
@@ -91,11 +108,22 @@ pub async fn my_overview(uid: Uuid) -> laravel::Result<MyOverview> {
     )
     .select_as::<MyPostRow>()
     .await?;
-    Ok(MyOverview { blog, posts: post_stats, views, guestbook, recent: my_posts })
+    Ok(MyOverview {
+        blog,
+        posts: post_stats,
+        views,
+        guestbook,
+        recent: my_posts,
+    })
 }
 
 /// Hoạt động mới trên blog của tôi (bình luận bài, trả lời Blast, bình luận ảnh, lưu bút, kết bạn).
-pub async fn activity_rows(uid: Uuid, blog_id: Option<Uuid>, blog_only: bool, limit: i64) -> laravel::Result<Vec<ActivityRow>> {
+pub async fn activity_rows(
+    uid: Uuid,
+    blog_id: Option<Uuid>,
+    blog_only: bool,
+    limit: i64,
+) -> laravel::Result<Vec<ActivityRow>> {
     let rows = db::query!(
         "SELECT * FROM (
             SELECT 'comment' AS kind, c.id AS ref_id, c.created_at AS at, c.author_id AS who_id, c.body AS text,

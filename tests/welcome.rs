@@ -38,9 +38,7 @@ async fn context_state_endpoint_returns_view_context_and_rejects_unknown(app: Ap
 }
 
 #[laravel::test]
-async fn blog_index_serves_saola_html_shell_for_browser_accept(
-    app: Application,
-) -> laravel::Result<()> {
+async fn blog_index_serves_saola_html_shell_for_browser_accept(app: Application) -> laravel::Result<()> {
     let owner = User::factory().create().await?;
     let now = laravel::now();
     app.scope(async || {
@@ -99,20 +97,43 @@ async fn bang_trang_cua_module_khop_route_va_view(app: Application) {
         }
     }
     for page in app::modules::PAGES.iter().flat_map(|p| p.iter()) {
-        let route = routes.get(page.route).unwrap_or_else(|| panic!("{}: không có route có tên này", page.route));
+        let route = routes
+            .get(page.route)
+            .unwrap_or_else(|| panic!("{}: không có route có tên này", page.route));
         assert_eq!(route["component"], page.view, "{}", page.route);
         let (ctx, rest) = page.view.split_once('.').unwrap();
         let path = rest.replace('.', "/");
         let root = env!("CARGO_MANIFEST_DIR");
-        assert!(std::path::Path::new(&format!("{root}/resources/js/saola/{ctx}/views/{path}.ts")).exists(), "{}: thiếu JS của view {}", page.route, page.view);
-        assert!(std::path::Path::new(&format!("{root}/resources/views/{ctx}/{path}.html")).exists(), "{}: thiếu Jinja của view {}", page.route, page.view);
-        assert_eq!(route["meta"]["middleware"][0].as_str(), page.middleware, "{}", page.route);
+        assert!(
+            std::path::Path::new(&format!("{root}/resources/js/saola/{ctx}/views/{path}.ts")).exists(),
+            "{}: thiếu JS của view {}",
+            page.route,
+            page.view
+        );
+        assert!(
+            std::path::Path::new(&format!("{root}/resources/views/{ctx}/{path}.html")).exists(),
+            "{}: thiếu Jinja của view {}",
+            page.route,
+            page.view
+        );
+        assert_eq!(
+            route["meta"]["middleware"][0].as_str(),
+            page.middleware,
+            "{}",
+            page.route
+        );
         // `.auth()` phải khớp nhóm `Authenticate` thật của route (chỉ thử được đường dẫn không tham số)
         let path = route["path"].as_str().unwrap();
         if !path.contains('{') {
             let res = app.get(path).header("accept", "text/html").await;
             let to_login = res.header("location").is_some_and(|l| l.ends_with("/dang-nhap"));
-            assert_eq!(to_login, page.middleware == Some("auth"), "{} ({path}): status {}", page.route, res.status());
+            assert_eq!(
+                to_login,
+                page.middleware == Some("auth"),
+                "{} ({path}): status {}",
+                page.route,
+                res.status()
+            );
         }
     }
     assert_eq!(routes["web.community.index"]["path"], "/");

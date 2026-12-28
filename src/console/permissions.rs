@@ -1,7 +1,7 @@
-use laravel::str::Uuid;
 use laravel::Result;
 use laravel::console::{Console, command};
 use laravel::db::{self, col};
+use laravel::str::Uuid;
 use saola_permission::{Operation, PermissionManager, PermissionRequirement};
 
 /// Vai trò đang xử lý báo cáo blog thì cũng xem và xử lý được Góp ý (mô-đun `feedback` mới). Chạy lại không đổi gì thêm.
@@ -11,12 +11,18 @@ async fn grant_feedback(console: &mut Console) -> Result<()> {
     let roles = db::table("permission_role as pr")
         .join("permissions as p", col("p.id").eq(col("pr.permission_id")))
         .select(("pr.role_id",))
-        .filter(col("p.context").eq("admin") & col("p.module_path").eq("[\"reports\"]") & col("p.operation").eq("update"))
+        .filter(
+            col("p.context").eq("admin") & col("p.module_path").eq("[\"reports\"]") & col("p.operation").eq("update"),
+        )
         .get::<(Uuid,)>()
         .await?;
     let ops = [Operation::Read, Operation::Update];
     for op in &ops {
-        mgr.register_permission(&PermissionRequirement::new("admin", ["feedback"], *op).expect("valid"), None).await?;
+        mgr.register_permission(
+            &PermissionRequirement::new("admin", ["feedback"], *op).expect("valid"),
+            None,
+        )
+        .await?;
     }
     for (role,) in &roles {
         mgr.grant_permissions(*role, "admin", &["feedback"], &ops).await?;
@@ -35,9 +41,14 @@ async fn grant_post_update(console: &mut Console) -> Result<()> {
         .filter(col("p.context").eq("admin") & col("p.module_path").eq("[\"posts\"]") & col("p.operation").eq("delete"))
         .get::<(Uuid,)>()
         .await?;
-    mgr.register_permission(&PermissionRequirement::new("admin", ["posts"], Operation::Update).expect("valid"), None).await?;
+    mgr.register_permission(
+        &PermissionRequirement::new("admin", ["posts"], Operation::Update).expect("valid"),
+        None,
+    )
+    .await?;
     for (role,) in &roles {
-        mgr.grant_permissions(*role, "admin", &["posts"], &[Operation::Update]).await?;
+        mgr.grant_permissions(*role, "admin", &["posts"], &[Operation::Update])
+            .await?;
     }
     console.success(format!("Đã cấp posts:update cho {} vai trò.", roles.len()));
     Ok(())

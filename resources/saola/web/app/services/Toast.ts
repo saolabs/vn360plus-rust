@@ -16,8 +16,11 @@ export function toast(message: string, kind: ToastKind = 'info', ms = kind === '
         stack.setAttribute('aria-live', 'polite');
         document.body.appendChild(stack);
     }
-    const same = [...stack.children].find((c) => (c as HTMLElement).dataset.msg === message) as (HTMLElement & { timer?: number }) | undefined;
-    if (same) { // cùng nội dung: chỉ gia hạn, không xếp thêm
+    const same = [...stack.children].find((c) => (c as HTMLElement).dataset.msg === message) as
+        | (HTMLElement & { timer?: number })
+        | undefined;
+    if (same) {
+        // cùng nội dung: chỉ gia hạn, không xếp thêm
         clearTimeout(same.timer);
         same.timer = window.setTimeout(() => same.remove(), ms);
         return;
@@ -32,7 +35,10 @@ export function toast(message: string, kind: ToastKind = 'info', ms = kind === '
     close.type = 'button';
     close.setAttribute('aria-label', 'Đóng thông báo');
     close.textContent = '×';
-    close.addEventListener('click', () => { clearTimeout(item.timer); item.remove(); });
+    close.addEventListener('click', () => {
+        clearTimeout(item.timer);
+        item.remove();
+    });
     item.append(text, close);
     stack.appendChild(item);
     item.timer = window.setTimeout(() => item.remove(), ms);

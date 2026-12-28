@@ -1,5 +1,5 @@
-use laravel::str::Uuid;
 use laravel::cache;
+use laravel::str::Uuid;
 use laravel::time::ToSpan;
 
 /// Cache-backed live presence tracker (avoids continuous write amplification on `users`).

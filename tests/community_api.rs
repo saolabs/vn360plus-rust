@@ -36,9 +36,7 @@ fn make_jpeg_bytes(width: u32, height: u32) -> Vec<u8> {
 }
 
 #[laravel::test]
-async fn groups_membership_topics_replies_blocks_and_owner_moderation(
-    app: Application,
-) -> laravel::Result<()> {
+async fn groups_membership_topics_replies_blocks_and_owner_moderation(app: Application) -> laravel::Result<()> {
     let (owner_token, _owner_id) = register_user(&app, "chu_nhom", "chunhom@example.com").await;
     let (member_token, _member_id) = register_user(&app, "thanh_vien", "tv@example.com").await;
     let (other_token, _other_id) = register_user(&app, "nguoi_ngoai", "ngoai@example.com").await;
@@ -58,8 +56,7 @@ async fn groups_membership_topics_replies_blocks_and_owner_moderation(
         .header("authorization", format!("Bearer {owner_token}"))
         .json(json!({ "name": "Hội mê cà phê" }))
         .await;
-    g2.assert_created()
-        .assert_json_path("data.slug", "hoi-me-ca-phe-2");
+    g2.assert_created().assert_json_path("data.slug", "hoi-me-ca-phe-2");
 
     // 2. Non-member cannot post a topic -> 403; joins -> 200 -> creates topic -> 201
     app.post("/api/community/groups/hoi-me-ca-phe/topics")
@@ -215,9 +212,7 @@ async fn reviews_validation_filtering_stars_and_deletion(app: Application) -> la
 }
 
 #[laravel::test]
-async fn community_home_editorial_picks_and_public_search(
-    app: Application,
-) -> laravel::Result<()> {
+async fn community_home_editorial_picks_and_public_search(app: Application) -> laravel::Result<()> {
     let _local_disk = storage::fake("local")?;
 
     let (admin_token, admin_id) = register_user(&app, "bien_tap", "bientap@example.com").await;
@@ -243,8 +238,7 @@ async fn community_home_editorial_picks_and_public_search(
         .await?;
 
         let admin_user = User::find_or_fail(admin_id.parse::<laravel::str::Uuid>().unwrap()).await?;
-        mgr.assign_roles(&admin_user, &[RoleRef::from(&editor_role)])
-            .await?;
+        mgr.assign_roles(&admin_user, &[RoleRef::from(&editor_role)]).await?;
         Ok::<_, laravel::Error>(())
     })
     .await?;

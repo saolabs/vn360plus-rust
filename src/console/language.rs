@@ -1,5 +1,5 @@
-use laravel::console::{Console, command};
 use laravel::Result;
+use laravel::console::{Console, command};
 
 /// Đưa `lang/*.json` vào từ điển trong DB (khoá mới, giá trị hạt giống chưa ai sửa tay); chạy sau khi sửa `lang/` hoặc deploy.
 #[command("lang:sync")]

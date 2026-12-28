@@ -8,17 +8,53 @@ use laravel::db::{self, col};
 
 /// Danh mục quyền của context `admin`: `(mô-đun, thao tác)`. Thêm mô-đun admin mới thì thêm vào đây để vai trò gán được.
 pub const CATALOG: [(&str, &[Operation]); 11] = [
-    ("users", &[Operation::Read, Operation::Create, Operation::Update, Operation::Delete]),
-    ("posts", &[Operation::Read, Operation::Create, Operation::Update, Operation::Delete, Operation::Restore]),
-    ("comments", &[Operation::Read, Operation::Create, Operation::Update, Operation::Delete, Operation::Restore]),
+    (
+        "users",
+        &[Operation::Read, Operation::Create, Operation::Update, Operation::Delete],
+    ),
+    (
+        "posts",
+        &[
+            Operation::Read,
+            Operation::Create,
+            Operation::Update,
+            Operation::Delete,
+            Operation::Restore,
+        ],
+    ),
+    (
+        "comments",
+        &[
+            Operation::Read,
+            Operation::Create,
+            Operation::Update,
+            Operation::Delete,
+            Operation::Restore,
+        ],
+    ),
     ("reports", &[Operation::Read, Operation::Create, Operation::Update]),
-    ("community", &[Operation::Read, Operation::Create, Operation::Update, Operation::Delete, Operation::Restore]),
+    (
+        "community",
+        &[
+            Operation::Read,
+            Operation::Create,
+            Operation::Update,
+            Operation::Delete,
+            Operation::Restore,
+        ],
+    ),
     ("feedback", &[Operation::Read, Operation::Update]),
-    ("media", &[Operation::Read, Operation::Create, Operation::Update, Operation::Delete]),
+    (
+        "media",
+        &[Operation::Read, Operation::Create, Operation::Update, Operation::Delete],
+    ),
     ("languages", &[Operation::Read, Operation::Update]),
     ("settings", &[Operation::Read, Operation::Update]),
     ("system", &[Operation::Read, Operation::Update]),
-    ("roles", &[Operation::Read, Operation::Create, Operation::Update, Operation::Delete]),
+    (
+        "roles",
+        &[Operation::Read, Operation::Create, Operation::Update, Operation::Delete],
+    ),
 ];
 
 fn fail(field: &str, message: &str) -> laravel::Error {
@@ -41,12 +77,22 @@ pub struct Cell {
 pub async fn catalog() -> laravel::Result<Vec<Cell>> {
     let mgr = manager().await?;
     let mut cells = Vec::new();
-    let access = PermissionRequirement::new("admin", Vec::<&str>::new(), Operation::Access).map_err(|e| laravel::Error::msg(e.to_string()))?;
-    cells.push(Cell { module: "", op: Operation::Access, id: mgr.register_permission(&access, None).await?.0.id });
+    let access = PermissionRequirement::new("admin", Vec::<&str>::new(), Operation::Access)
+        .map_err(|e| laravel::Error::msg(e.to_string()))?;
+    cells.push(Cell {
+        module: "",
+        op: Operation::Access,
+        id: mgr.register_permission(&access, None).await?.0.id,
+    });
     for (module, ops) in CATALOG {
         for op in ops {
-            let req = PermissionRequirement::new("admin", [module], *op).map_err(|e| laravel::Error::msg(e.to_string()))?;
-            cells.push(Cell { module, op: *op, id: mgr.register_permission(&req, None).await?.0.id });
+            let req =
+                PermissionRequirement::new("admin", [module], *op).map_err(|e| laravel::Error::msg(e.to_string()))?;
+            cells.push(Cell {
+                module,
+                op: *op,
+                id: mgr.register_permission(&req, None).await?.0.id,
+            });
         }
     }
     Ok(cells)
@@ -62,7 +108,10 @@ pub async fn find(role_id: Uuid) -> laravel::Result<Option<Role>> {
 }
 
 pub async fn user_count(role_id: Uuid) -> laravel::Result<i64> {
-    Ok(db::table("role_assignments").filter(col("role_id").eq(role_id)).count().await? as i64)
+    Ok(db::table("role_assignments")
+        .filter(col("role_id").eq(role_id))
+        .count()
+        .await? as i64)
 }
 
 /// Tạo (`id = None`) hoặc sửa vai trò. `selected` là các ô ma trận được tích; quyền ngoài danh mục admin của vai trò được giữ nguyên.
@@ -80,10 +129,19 @@ pub async fn save(id: Option<Uuid>, name: &str, description: Option<&str>, selec
     if selected.iter().any(|s| !catalog_ids.contains(s)) {
         return Err(fail("permissions", "Có quyền không hợp lệ."));
     }
-    let named = |e: laravel::Error| if e.to_string().contains("already exists") { fail("name", "Tên vai trò đã tồn tại.") } else { e };
+    let named = |e: laravel::Error| {
+        if e.to_string().contains("already exists") {
+            fail("name", "Tên vai trò đã tồn tại.")
+        } else {
+            e
+        }
+    };
     match id {
         None => {
-            let role = mgr.create_role_with_permissions(name, description, selected).await.map_err(named)?;
+            let role = mgr
+                .create_role_with_permissions(name, description, selected)
+                .await
+                .map_err(named)?;
             Ok(role.id)
         }
         Some(id) => {
@@ -91,7 +149,12 @@ pub async fn save(id: Option<Uuid>, name: &str, description: Option<&str>, selec
                 return Err(laravel::abort(404));
             }
             mgr.update_role(id, name, description).await.map_err(named)?;
-            let mut ids: Vec<Uuid> = mgr.role_permission_ids(id).await?.into_iter().filter(|p| !catalog_ids.contains(p)).collect();
+            let mut ids: Vec<Uuid> = mgr
+                .role_permission_ids(id)
+                .await?
+                .into_iter()
+                .filter(|p| !catalog_ids.contains(p))
+                .collect();
             ids.extend_from_slice(selected);
             mgr.sync_role_permission_ids(id, &ids).await?;
             Ok(id)
@@ -105,7 +168,10 @@ pub async fn remove(role_id: Uuid) -> laravel::Result<()> {
         return Err(laravel::abort(404));
     }
     if user_count(role_id).await? > 0 {
-        return Err(fail("roles", "Vai trò đang được gán cho người dùng, hãy gỡ khỏi họ trước khi xoá."));
+        return Err(fail(
+            "roles",
+            "Vai trò đang được gán cho người dùng, hãy gỡ khỏi họ trước khi xoá.",
+        ));
     }
     manager().await?.delete_role(role_id).await
 }
