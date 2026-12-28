@@ -1,132 +1,130 @@
 /**
  * HighlightService.ts
- * 
+ *
  * Service quản lý Prism.js syntax highlighting cho toàn bộ hệ sinh thái Saola Docs.
  * Hỗ trợ ngữ pháp .sao hoàn chỉnh, tự động tải/đăng ký grammar và observer SPA route changes.
  */
 
 const jsExpr = {
-    'string': [
+    string: [
         { pattern: /(["'])(?:\\(?:\r\n|[\s\S])|(?!\1)[^\\\r\n])*\1/, greedy: true },
         // \x60 is the backtick char, written as hex on purpose: vite-plugin-saola
         // runs an HTML-minify transform on any .ts holding a backtick literal plus
         // a <tag, which shreds these regexes. No literal backtick here = file skipped.
-        { pattern: /\x60(?:\\[\s\S]|[^\\\x60])*\x60/, greedy: true }
+        { pattern: /\x60(?:\\[\s\S]|[^\\\x60])*\x60/, greedy: true },
     ],
-    'comment': [
+    comment: [
         { pattern: /\/\/.*/, greedy: true },
-        { pattern: /\/\*[\s\S]*?\*\//, greedy: true }
+        { pattern: /\/\*[\s\S]*?\*\//, greedy: true },
     ],
-    'boolean': /\b(?:true|false|null|undefined)\b/,
-    'number': /\b\d+(?:\.\d+)?\b/,
-    'constant': /\b[A-Z_][A-Z0-9_]{2,}\b/,
-    'keyword': /\b(?:as|if|else|return|function|class|const|let|var|await|async|import|export|default|new|this|typeof|instanceof|void|delete|in|of|yield)\b/,
-    'function': /\b[a-zA-Z_$][a-zA-Z0-9_$]*(?=\s*\()/,
-    'property': [
-        { pattern: /(?:\.\s*)[a-zA-Z_$][a-zA-Z0-9_$]*/, inside: { 'punctuation': /^\./ } },
-        { pattern: /\b[a-zA-Z_$][a-zA-Z0-9_$]*(?=\s*:)/ }
+    boolean: /\b(?:true|false|null|undefined)\b/,
+    number: /\b\d+(?:\.\d+)?\b/,
+    constant: /\b[A-Z_][A-Z0-9_]{2,}\b/,
+    keyword:
+        /\b(?:as|if|else|return|function|class|const|let|var|await|async|import|export|default|new|this|typeof|instanceof|void|delete|in|of|yield)\b/,
+    function: /\b[a-zA-Z_$][a-zA-Z0-9_$]*(?=\s*\()/,
+    property: [
+        { pattern: /(?:\.\s*)[a-zA-Z_$][a-zA-Z0-9_$]*/, inside: { punctuation: /^\./ } },
+        { pattern: /\b[a-zA-Z_$][a-zA-Z0-9_$]*(?=\s*:)/ },
     ],
-    'variable': /\b[a-zA-Z_$][a-zA-Z0-9_$]*\b/,
-    'operator': /===|!==|==|!=|<=|>=|<|>|&&|\|\||!|\+|-|\*|\/|%|\?|:|\=|\+\=|\-\=|\*|\/|=>/,
-    'punctuation': /[{}[\](),;]/
+    variable: /\b[a-zA-Z_$][a-zA-Z0-9_$]*\b/,
+    operator: /===|!==|==|!=|<=|>=|<|>|&&|\|\||!|\+|-|\*|\/|%|\?|:|=|\+=|-=|\*|\/|=>/,
+    punctuation: /[{}[\](),;]/,
 };
 
 const directiveInside = {
     'directive-name': {
         pattern: /^@[a-zA-Z0-9_]+/,
-        alias: 'keyword'
+        alias: 'keyword',
     },
-    'punctuation': /^\(|\)$/,
-    'expression': {
+    punctuation: /^\(|\)$/,
+    expression: {
         pattern: /[\s\S]+/,
-        inside: jsExpr
-    }
+        inside: jsExpr,
+    },
 };
 
 export const saoGrammar = {
-    'comment': [
+    comment: [
         { pattern: /\{\s*--[\s\S]*?--\s*\}/, greedy: true },
         { pattern: /<!--[\s\S]*?-->/, greedy: true },
-        { pattern: /(^|[^\\])\/\/.*/, lookbehind: true, greedy: true }
+        { pattern: /(^|[^\\])\/\/.*/, lookbehind: true, greedy: true },
     ],
-    'interpolation': {
+    interpolation: {
         pattern: /\{\{[\s\S]*?\}\}|\{!![\s\S]*?!!\}|\{\{\{[\s\S]*?\}\}\}/,
         greedy: true,
         inside: {
-            'delimiter': {
+            delimiter: {
                 pattern: /^\{\{|\}\}$|^\{!!|!!\}$|^\{\{\{|\}\}\}$/,
-                alias: 'punctuation'
+                alias: 'punctuation',
             },
-            'expression': {
+            expression: {
                 pattern: /[\s\S]+/,
-                inside: jsExpr
-            }
-        }
+                inside: jsExpr,
+            },
+        },
     },
     'script-block': {
         pattern: /(<script[\s\S]*?>)[\s\S]*?(?=<\/script>)/i,
         lookbehind: true,
-        inside: jsExpr
+        inside: jsExpr,
     },
     'style-block': {
         pattern: /(<style[\s\S]*?>)[\s\S]*?(?=<\/style>)/i,
         lookbehind: true,
         inside: {
-            'comment': /\/\*[\s\S]*?\*\//,
-            'selector': /[^\{\}]+(?=\{)/,
-            'property': /[\w-]+(?=\s*:)/,
-            'punctuation': /[{}:;]/
-        }
+            comment: /\/\*[\s\S]*?\*\//,
+            selector: /[^{}]+(?=\{)/,
+            property: /[\w-]+(?=\s*:)/,
+            punctuation: /[{}:;]/,
+        },
     },
-    'tag': {
+    tag: {
         pattern: /<\/?[a-zA-Z0-9_-]+(?:\s+[^>]*?)?\/?>/,
         greedy: true,
         inside: {
             'tag-name': {
                 pattern: /^<\/?[a-zA-Z0-9_-]+/i,
                 inside: {
-                    'punctuation': /^<\/?/
+                    punctuation: /^<\/?/,
                 },
-                alias: 'tag'
+                alias: 'tag',
             },
-            'directive': {
+            directive: {
                 pattern: /@[a-zA-Z0-9_]+(?:\((?:[^)(]+|\((?:[^)(]+|\([^)(]*\))*\))*\))?/,
-                inside: directiveInside
+                inside: directiveInside,
             },
             'attr-value': {
                 pattern: /=\s*(?:"(?:\\.|[^\\"])*"|'(?:\\.|[^\\'])*'|[^\s'">=]+)/i,
                 inside: {
-                    'punctuation': [
-                        /^=/,
-                        { pattern: /^(\s*)["']|["']$/, lookbehind: true }
-                    ],
-                    'interpolation': {
+                    punctuation: [/^=/, { pattern: /^(\s*)["']|["']$/, lookbehind: true }],
+                    interpolation: {
                         pattern: /\{\{[\s\S]*?\}\}|\{!![\s\S]*?!!\}/,
                         inside: {
-                            'delimiter': {
+                            delimiter: {
                                 pattern: /^\{\{|\}\}$|^\{!!|!!\}$/,
-                                alias: 'punctuation'
+                                alias: 'punctuation',
                             },
-                            'expression': {
+                            expression: {
                                 pattern: /[\s\S]+/,
-                                inside: jsExpr
-                            }
-                        }
-                    }
-                }
+                                inside: jsExpr,
+                            },
+                        },
+                    },
+                },
             },
-            'punctuation': /\/?>$/,
+            punctuation: /\/?>$/,
             'attr-name': {
-                pattern: /[^\s>\/=]+/i
-            }
-        }
+                pattern: /[^\s>/=]+/i,
+            },
+        },
     },
-    'directive': {
+    directive: {
         pattern: /@[a-zA-Z0-9_]+(?:\((?:[^)(]+|\((?:[^)(]+|\([^)(]*\))*\))*\))?/,
         greedy: true,
-        inside: directiveInside
+        inside: directiveInside,
     },
-    'entity': /&[a-z]+;|&#\d+;|&#x[a-f\d]+;/i
+    entity: /&[a-z]+;|&#\d+;|&#x[a-f\d]+;/i,
 };
 
 /** Prism gọi những tên này là "không tô màu" — đừng đợi grammar không bao giờ tới. */
@@ -172,8 +170,9 @@ export class HighlightService {
      * lúc được lúc không.
      */
     static highlight(container: ParentNode = document) {
-        const targets = [...container.querySelectorAll('pre code[class*="language-"]')]
-            .filter((el) => !PLAIN.includes(languageOf(el)));
+        const targets = [...container.querySelectorAll('pre code[class*="language-"]')].filter(
+            (el) => !PLAIN.includes(languageOf(el)),
+        );
 
         if (targets.length > 0) this.flush(targets, Date.now());
     }

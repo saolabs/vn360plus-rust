@@ -10,14 +10,26 @@ const adminReal = fs.realpathSync(adminDir);
 
 export default defineConfig({
     lint: {
-        ignorePatterns: ['public/**', 'bootstrap/ssr/**', 'storage/**', 'target/**'],
+        // resources/js/saola: đầu ra của `saola compile`, kiểm bằng `npm run build:sao -- --check`.
+        ignorePatterns: ['public/**', 'bootstrap/ssr/**', 'storage/**', 'target/**', 'resources/js/saola/**'],
         options: { denyWarnings: true, typeAware: true, typeCheck: true },
+        // `String(unknown)` khi đọc dữ liệu khối của bài viết là có chủ ý.
+        rules: { 'typescript/no-base-to-string': 'off' },
     },
     fmt: {
         printWidth: 120,
         tabWidth: 4,
         singleQuote: true,
-        ignorePatterns: ['**/*.md', 'resources/views/**'],
+        ignorePatterns: [
+            '**/*.md',
+            'docs/**',
+            'storage/**',
+            'resources/views/**',
+            'resources/js/saola/**',
+            // Phục vụ nguyên văn, không qua Vite: CSS theme, và CSS mẫu của kho giao diện nhúng vào binary.
+            'resources/saola/web/themes/*/assets/**',
+            'resources/data/**',
+        ],
     },
     resolve: {
         alias: {

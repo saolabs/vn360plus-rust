@@ -8,23 +8,53 @@ import { fitSide } from './ImageShrink';
 import { showUnread } from './UnreadBadge';
 import { live, onChat, type ChatEvent } from './Realtime';
 
-export type ChatMessage = { id: string; from: string; to: string; type: string; body: string; sound?: { id: string; name: string; url: string }; image?: { width: number; height: number }; sent_at: string; read_at: string | null };
-type Friend = { id: string; username: string; name: string; avatar_url: string; status: string; online: boolean; unread: number; last_message: ChatMessage | null };
+export type ChatMessage = {
+    id: string;
+    from: string;
+    to: string;
+    type: string;
+    body: string;
+    sound?: { id: string; name: string; url: string };
+    image?: { width: number; height: number };
+    sent_at: string;
+    read_at: string | null;
+};
+type Friend = {
+    id: string;
+    username: string;
+    name: string;
+    avatar_url: string;
+    status: string;
+    online: boolean;
+    unread: number;
+    last_message: ChatMessage | null;
+};
 
 const BASE = '/tin-nhan/du-lieu/friends';
 const FACES = new Map<string, number>();
 for (const face of faces) for (const code of face.codes) if (!FACES.has(code)) FACES.set(code, face.id);
 // Cùng luật với App\Support\Emoticons: mã dài thắng, địa chỉ web giữ nguyên, mã dính chữ/số thì không đổi.
-const FACE_RE = new RegExp('((?:https?://|www\\.)\\S+|' + [...FACES.keys()].sort((a, b) => b.length - a.length).map((code) => {
-    const quoted = code.replace(/[.*+?^${}()|[\]\\\-]/g, (c) => (c === '-' ? '\\x2d' : '\\' + c));
-    const endsWord = /[A-Za-z0-9]$/.test(code);
-    const before = /^[A-Za-z0-9]/.test(code) ? '(?<![\\p{L}\\p{N}])' : endsWord ? '(?<!\\p{N})' : '';
-    return before + quoted + (endsWord ? '(?![\\p{L}\\p{N}])' : '');
-}).join('|') + ')', 'u');
+const FACE_RE = new RegExp(
+    '((?:https?://|www\\.)\\S+|' +
+        [...FACES.keys()]
+            .sort((a, b) => b.length - a.length)
+            .map((code) => {
+                const quoted = code.replace(/[.*+?^${}()|[\]\\-]/g, (c) => (c === '-' ? '\\x2d' : '\\' + c));
+                const endsWord = /[A-Za-z0-9]$/.test(code);
+                const before = /^[A-Za-z0-9]/.test(code) ? '(?<![\\p{L}\\p{N}])' : endsWord ? '(?<!\\p{N})' : '';
+                return before + quoted + (endsWord ? '(?![\\p{L}\\p{N}])' : '');
+            })
+            .join('|') +
+        ')',
+    'u',
+);
 
 /** Tách tin thành chữ và mặt cười (`face` là số ảnh Yahoo). */
 export function splitFaces(text: string): { text: string; face?: number }[] {
-    return text.split(FACE_RE).filter(Boolean).map((part) => ({ text: part, face: FACES.get(part) }));
+    return text
+        .split(FACE_RE)
+        .filter(Boolean)
+        .map((part) => ({ text: part, face: FACES.get(part) }));
 }
 const PAGE = 50;
 const MAX_QUEUE = 10;
@@ -51,14 +81,23 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text 
 const newId = () => `web-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 const clock = (iso: string) => new Date(iso).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
 const day = (iso: string) => new Date(iso).toLocaleDateString('vi-VN');
-const preview = (m: ChatMessage, me: string) => (m.from === me ? 'Bạn: ' : '') + (m.type === 'buzz' ? 'BUZZ!!!' : m.body);
+const preview = (m: ChatMessage, me: string) =>
+    (m.from === me ? 'Bạn: ' : '') + (m.type === 'buzz' ? 'BUZZ!!!' : m.body);
 
 /** Đọc/ghi lựa chọn riêng của trình duyệt; bị chặn lưu trữ thì coi như chưa chọn. */
 const recall = (key: string): string => {
-    try { return localStorage.getItem(`y360.chat.${key}`) ?? ''; } catch { return ''; }
+    try {
+        return localStorage.getItem(`y360.chat.${key}`) ?? '';
+    } catch {
+        return '';
+    }
 };
 const remember = (key: string, value: string): void => {
-    try { localStorage.setItem(`y360.chat.${key}`, value); } catch { /* không lưu được thì thôi */ }
+    try {
+        localStorage.setItem(`y360.chat.${key}`, value);
+    } catch {
+        /* không lưu được thì thôi */
+    }
 };
 
 // Mỗi âm thanh chỉ tải một lần từ bản dùng chung trên máy chủ, các lần sau phát lại bản đã tải.
@@ -72,16 +111,31 @@ function play(url: string): void {
 const soundUrl = (id: string) => `/static/saola/sounds/${encodeURIComponent(id)}.mp3`;
 
 type Font = { family: string; size: number; color: string; bold: boolean; italic: boolean; underline: boolean };
-const DEFAULT_FONT: Font = { family: 'Tahoma', size: 12, color: '#000000', bold: false, italic: false, underline: false };
+const DEFAULT_FONT: Font = {
+    family: 'Tahoma',
+    size: 12,
+    color: '#000000',
+    bold: false,
+    italic: false,
+    underline: false,
+};
 
 /** Bảng định dạng: chỉ đổi kiểu chữ trong ô soạn của mình, tin gửi đi là chữ thuần (như Buzz!). */
 function mountFont(panel: HTMLElement, input: HTMLTextAreaElement): void {
     let font = DEFAULT_FONT;
-    try { font = { ...DEFAULT_FONT, ...JSON.parse(recall('font') || '{}') }; } catch { /* bản lưu hỏng */ }
+    try {
+        font = { ...DEFAULT_FONT, ...JSON.parse(recall('font') || '{}') };
+    } catch {
+        /* bản lưu hỏng */
+    }
     const apply = () => {
         Object.assign(input.style, {
-            fontFamily: font.family, fontSize: `${font.size}px`, color: font.color, fontWeight: font.bold ? 'bold' : '',
-            fontStyle: font.italic ? 'italic' : '', textDecoration: font.underline ? 'underline' : '',
+            fontFamily: font.family,
+            fontSize: `${font.size}px`,
+            color: font.color,
+            fontWeight: font.bold ? 'bold' : '',
+            fontStyle: font.italic ? 'italic' : '',
+            textDecoration: font.underline ? 'underline' : '',
         });
         remember('font', JSON.stringify(font));
     };
@@ -93,18 +147,40 @@ function mountFont(panel: HTMLElement, input: HTMLTextAreaElement): void {
     const select = (options: (string | number)[], value: string | number, change: (v: string) => void) => {
         const node = el('select');
         node.append(...options.map((o) => new Option(String(o), String(o), false, o === value)));
-        node.addEventListener('change', () => { change(node.value); apply(); });
+        node.addEventListener('change', () => {
+            change(node.value);
+            apply();
+        });
         return node;
     };
     const color = el('input');
     color.type = 'color';
     color.value = font.color;
-    color.addEventListener('input', () => { font.color = color.value; apply(); });
+    color.addEventListener('input', () => {
+        font.color = color.value;
+        apply();
+    });
     panel.replaceChildren(
-        label('Phông chữ', select(['Tahoma', 'Arial', 'Verdana', 'Georgia', 'Courier New'], font.family, (v) => { font.family = v; })),
-        label('Cỡ', select([10, 12, 14, 16, 18, 24], font.size, (v) => { font.size = Number(v); })),
+        label(
+            'Phông chữ',
+            select(['Tahoma', 'Arial', 'Verdana', 'Georgia', 'Courier New'], font.family, (v) => {
+                font.family = v;
+            }),
+        ),
+        label(
+            'Cỡ',
+            select([10, 12, 14, 16, 18, 24], font.size, (v) => {
+                font.size = Number(v);
+            }),
+        ),
         label('Màu', color),
-        ...([['bold', 'B', 'Đậm'], ['italic', 'I', 'Nghiêng'], ['underline', 'U', 'Gạch chân']] as const).map(([key, letter, name]) => {
+        ...(
+            [
+                ['bold', 'B', 'Đậm'],
+                ['italic', 'I', 'Nghiêng'],
+                ['underline', 'U', 'Gạch chân'],
+            ] as const
+        ).map(([key, letter, name]) => {
             const button = el('button', `ym-${key}`, letter);
             button.type = 'button';
             button.title = name;
@@ -128,14 +204,25 @@ export function mountChatPage(): void {
     root.dataset.bound = '1';
 
     const part = <T extends HTMLElement = HTMLElement>(name: string) => root.querySelector<T>(`[data-chat-${name}]`)!;
-    const list = part('friends'), log = part('log'), title = part('title'), win = part('window'), foot = part('foot'), mute = part('mute');
-    const form = part<HTMLFormElement>('form'), input = part<HTMLTextAreaElement>('input'), search = part<HTMLInputElement>('search'), error = part('error');
+    const list = part('friends'),
+        log = part('log'),
+        title = part('title'),
+        win = part('window'),
+        foot = part('foot'),
+        mute = part('mute');
+    const form = part<HTMLFormElement>('form'),
+        input = part<HTMLTextAreaElement>('input'),
+        search = part<HTMLInputElement>('search'),
+        error = part('error');
     const me = root.dataset.me || '';
 
     const meName = root.dataset.meName || me;
-    const panels = [...root.querySelectorAll<HTMLElement>('[data-chat-panel]')], pops = [...root.querySelectorAll<HTMLElement>('[data-chat-pop]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-chat-panel]')],
+        pops = [...root.querySelectorAll<HTMLElement>('[data-chat-pop]')];
 
-    const picker = part<HTMLInputElement>('file'), queueBox = part('queue'), viewer = part<HTMLDialogElement>('viewer');
+    const picker = part<HTMLInputElement>('file'),
+        queueBox = part('queue'),
+        viewer = part<HTMLDialogElement>('viewer');
     let queue: { file: File; id: string; url: string }[] = [];
     let muted = recall('muted') === '1';
     let unreadElsewhere: number | null = null;
@@ -152,7 +239,12 @@ export function mountChatPage(): void {
         const response = await fetch(BASE + path, {
             method: body ? 'POST' : 'GET',
             credentials: 'same-origin',
-            headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': root!.dataset.csrf || '', ...(body && !multipart ? { 'Content-Type': 'application/json' } : {}) },
+            headers: {
+                Accept: 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-TOKEN': root!.dataset.csrf || '',
+                ...(body && !multipart ? { 'Content-Type': 'application/json' } : {}),
+            },
             body: multipart ? body : body ? JSON.stringify(body) : undefined,
         });
         if (response.status === 401 || response.status === 419) location.assign('/dang-nhap');
@@ -161,7 +253,14 @@ export function mountChatPage(): void {
             throw new Error(Object.values(invalid?.errors ?? {})[0]?.[0] ?? 'Nội dung không hợp lệ.');
         }
         if (response.status === 413) throw new Error('Ảnh quá lớn.');
-        if (!response.ok) throw new Error(response.status === 429 ? 'Bạn gửi nhanh quá, chờ một chút nhé.' : response.status === 404 ? 'Hai bạn không còn là bạn bè.' : 'Không kết nối được, thử lại nhé.');
+        if (!response.ok)
+            throw new Error(
+                response.status === 429
+                    ? 'Bạn gửi nhanh quá, chờ một chút nhé.'
+                    : response.status === 404
+                      ? 'Hai bạn không còn là bạn bè.'
+                      : 'Không kết nối được, thử lại nhé.',
+            );
         return (await response.json()).data as T;
     }
 
@@ -170,7 +269,9 @@ export function mountChatPage(): void {
         error.hidden = false;
     };
 
-    const ring = (id: string) => { if (!muted) play(soundUrl(id)); };
+    const ring = (id: string) => {
+        if (!muted) play(soundUrl(id));
+    };
 
     function shake(): void {
         ring('buzz');
@@ -190,20 +291,22 @@ export function mountChatPage(): void {
     function renderQueue(): void {
         const atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
         queueBox.hidden = !queue.length;
-        queueBox.replaceChildren(...queue.map((item) => {
-            const box = el('span');
-            const img = el('img');
-            img.src = item.url;
-            img.alt = item.file.name;
-            const remove = el('button', '', '×');
-            remove.type = 'button';
-            remove.setAttribute('aria-label', `Bỏ ảnh ${item.file.name}`);
-            remove.addEventListener('click', () => {
-                if (!sending) dequeue(item.id);
-            });
-            box.append(img, remove);
-            return box;
-        }));
+        queueBox.replaceChildren(
+            ...queue.map((item) => {
+                const box = el('span');
+                const img = el('img');
+                img.src = item.url;
+                img.alt = item.file.name;
+                const remove = el('button', '', '×');
+                remove.type = 'button';
+                remove.setAttribute('aria-label', `Bỏ ảnh ${item.file.name}`);
+                remove.addEventListener('click', () => {
+                    if (!sending) dequeue(item.id);
+                });
+                box.append(img, remove);
+                return box;
+            }),
+        );
         if (atBottom) log.scrollTop = log.scrollHeight; // hàng chờ làm khung hội thoại thấp đi
     }
 
@@ -244,7 +347,8 @@ export function mountChatPage(): void {
         part<HTMLAnchorElement>('album').href = `/${friend.username}/album`;
         const avatar = part<HTMLImageElement>('avatar');
         if (avatar.getAttribute('src') !== friend.avatar_url) avatar.src = friend.avatar_url;
-        for (const icon of win.querySelectorAll('[data-chat-status]')) icon.classList.toggle('is-online', friend.online);
+        for (const icon of win.querySelectorAll('[data-chat-status]'))
+            icon.classList.toggle('is-online', friend.online);
     }
 
     const ordered = () => [...messages.values()].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
@@ -252,29 +356,38 @@ export function mountChatPage(): void {
     function renderFriends(): void {
         const query = search.value.trim().toLowerCase();
         const shown = friends.filter((f) => `${f.name} ${f.username}`.toLowerCase().includes(query));
-        list.replaceChildren(...shown.map((f) => {
-            const row = el('button', `ym-friend${f.username === active ? ' is-active' : ''}${f.unread ? ' is-unread' : ''}`);
-            row.type = 'button';
-            row.title = f.online ? 'Sẵn sàng' : 'Ngoại tuyến';
-            const status = el('i', `ym-status${f.online ? ' is-online' : ''}`);
-            const img = el('img');
-            img.src = f.avatar_url;
-            img.alt = '';
-            const text = el('span');
-            const line = el('small');
-            line.append(...splitFaces(f.last_message ? preview(f.last_message, me) : f.status || 'Chưa có tin nhắn').map((part) => {
-                if (part.face === undefined) return document.createTextNode(part.text);
-                const face = el('img', 'y360-smiley');
-                face.src = `/static/saola/emoticons/${part.face}.gif`;
-                face.alt = part.text;
-                return face;
-            }));
-            text.append(el('strong', '', f.name), line);
-            row.append(status, text, img);
-            if (f.unread) row.append(el('b', 'ym-unread', String(f.unread)));
-            row.addEventListener('click', () => void open(f.username));
-            return row;
-        }));
+        list.replaceChildren(
+            ...shown.map((f) => {
+                const row = el(
+                    'button',
+                    `ym-friend${f.username === active ? ' is-active' : ''}${f.unread ? ' is-unread' : ''}`,
+                );
+                row.type = 'button';
+                row.title = f.online ? 'Sẵn sàng' : 'Ngoại tuyến';
+                const status = el('i', `ym-status${f.online ? ' is-online' : ''}`);
+                const img = el('img');
+                img.src = f.avatar_url;
+                img.alt = '';
+                const text = el('span');
+                const line = el('small');
+                line.append(
+                    ...splitFaces(f.last_message ? preview(f.last_message, me) : f.status || 'Chưa có tin nhắn').map(
+                        (part) => {
+                            if (part.face === undefined) return document.createTextNode(part.text);
+                            const face = el('img', 'y360-smiley');
+                            face.src = `/static/saola/emoticons/${part.face}.gif`;
+                            face.alt = part.text;
+                            return face;
+                        },
+                    ),
+                );
+                text.append(el('strong', '', f.name), line);
+                row.append(status, text, img);
+                if (f.unread) row.append(el('b', 'ym-unread', String(f.unread)));
+                row.addEventListener('click', () => void open(f.username));
+                return row;
+            }),
+        );
         if (!shown.length) {
             const empty = el('p', '', friends.length ? 'Không tìm thấy bạn nào.' : 'Chưa có bạn bè để trò chuyện. ');
             if (!friends.length) {
@@ -301,7 +414,14 @@ export function mountChatPage(): void {
             if (day(m.sent_at) !== previousDay) nodes.push(el('p', 'ym-stamp', (previousDay = day(m.sent_at))));
             const line = el('div', 'ym-line');
             line.title = clock(m.sent_at);
-            line.append(el('b', m.from === me ? 'is-me' : '', m.from === me ? meName : friends.find((f) => f.username === m.from)?.name ?? m.from), ': ');
+            line.append(
+                el(
+                    'b',
+                    m.from === me ? 'is-me' : '',
+                    m.from === me ? meName : (friends.find((f) => f.username === m.from)?.name ?? m.from),
+                ),
+                ': ',
+            );
             if (m.type === 'buzz') line.append(el('span', 'ym-buzz', 'BUZZ!!!'));
             else if (m.sound) {
                 const { url } = m.sound;
@@ -328,20 +448,34 @@ export function mountChatPage(): void {
                     viewer.showModal();
                 });
                 line.append(button);
-            } else line.append(...splitFaces(m.body).map((part) => {
-                if (!part.face) return document.createTextNode(part.text);
-                const img = el('img', 'y360-smiley');
-                img.src = `/static/saola/emoticons/${part.face}.gif`;
-                img.alt = img.title = part.text;
-                return img;
-            }));
+            } else
+                line.append(
+                    ...splitFaces(m.body).map((part) => {
+                        if (!part.face) return document.createTextNode(part.text);
+                        const img = el('img', 'y360-smiley');
+                        img.src = `/static/saola/emoticons/${part.face}.gif`;
+                        img.alt = img.title = part.text;
+                        return img;
+                    }),
+                );
             nodes.push(line);
         }
         const last = items[items.length - 1];
         const heard = items.filter((m) => m.from !== me).pop();
-        foot.textContent = last && last.from === me ? (last.read_at ? 'Đã xem' : 'Đã gửi') + ` · ${clock(last.sent_at)}`
-            : heard ? `Tin nhắn cuối nhận lúc ${clock(heard.sent_at)}` : '';
-        if (!items.length) nodes.push(el('p', 'ym-stamp', active ? 'Hãy gửi lời chào đầu tiên.' : 'Chọn một người bạn để bắt đầu trò chuyện.'));
+        foot.textContent =
+            last && last.from === me
+                ? (last.read_at ? 'Đã xem' : 'Đã gửi') + ` · ${clock(last.sent_at)}`
+                : heard
+                  ? `Tin nhắn cuối nhận lúc ${clock(heard.sent_at)}`
+                  : '';
+        if (!items.length)
+            nodes.push(
+                el(
+                    'p',
+                    'ym-stamp',
+                    active ? 'Hãy gửi lời chào đầu tiên.' : 'Chọn một người bạn để bắt đầu trò chuyện.',
+                ),
+            );
         log.replaceChildren(...nodes);
         if (stick || atBottom) log.scrollTop = log.scrollHeight;
     }
@@ -434,7 +568,8 @@ export function mountChatPage(): void {
     }
 
     async function loadOlder(): Promise<void> {
-        const username = active, first = ordered()[0];
+        const username = active,
+            first = ordered()[0];
         if (!first) return;
         try {
             const older = await api<ChatMessage[]>(`/${encodeURIComponent(username)}/messages?before=${first.id}`);
@@ -453,7 +588,8 @@ export function mountChatPage(): void {
         const typed = input.value.trim();
         // Gõ tay «buzz!!!» cũng là BUZZ, như Buzz!.
         if (type === 'text' && /^buzz!+$/i.test(typed)) type = 'buzz';
-        const username = active, body = type === 'audible' ? sound : typed;
+        const username = active,
+            body = type === 'audible' ? sound : typed;
         const images = type === 'text' ? [...queue] : [];
         if (!username || sending || (type === 'text' && !body && !images.length)) return;
         sending = true;
@@ -476,7 +612,8 @@ export function mountChatPage(): void {
             if (type === 'text' && !body) return await loadFriends();
             const sent = await api<ChatMessage>(path, { type, body, client_id: newId() });
             if (active !== username) return;
-            if (type !== 'audible' && input.value.trim() === typed && (type === 'text' || /^buzz!+$/i.test(typed))) input.value = '';
+            if (type !== 'audible' && input.value.trim() === typed && (type === 'text' || /^buzz!+$/i.test(typed)))
+                input.value = '';
             if (type === 'buzz') shake();
             else if (type === 'audible') ring(sound);
             messages.set(sent.id, sent);
@@ -491,11 +628,13 @@ export function mountChatPage(): void {
     }
 
     async function poll(): Promise<void> {
-        if (!root!.isConnected) { // đã rời trang
+        if (!root!.isConnected) {
+            // đã rời trang
             window.removeEventListener('focus', seen);
             document.removeEventListener('visibilitychange', seen);
             unlisten();
-            return void window.clearInterval(timer);
+            window.clearInterval(timer);
+            return;
         }
         if (polling || document.hidden) return;
         polling = true;
@@ -504,7 +643,11 @@ export function mountChatPage(): void {
             if (username) {
                 const before = JSON.stringify(ordered());
                 const cursor = pollCursor(ordered(), me);
-                const fresh = merge(await api<ChatMessage[]>(`/${encodeURIComponent(username)}/messages${cursor ? `?after=${cursor}` : ''}`));
+                const fresh = merge(
+                    await api<ChatMessage[]>(
+                        `/${encodeURIComponent(username)}/messages${cursor ? `?after=${cursor}` : ''}`,
+                    ),
+                );
                 if (active === username) {
                     if (JSON.stringify(ordered()) !== before) renderLog(false);
                     announce(fresh);
@@ -533,21 +676,30 @@ export function mountChatPage(): void {
     form.addEventListener('keydown', (event) => {
         if (event.key === 'Escape') togglePanel('');
     });
-    pops.find((pop) => pop.dataset.chatPop === 'audibles')?.replaceChildren(el('strong', '', 'Âm thanh Yahoo có sẵn'), ...audibles.map((sound) => {
-        const row = el('div');
-        const listen = el('button', '', 'Nghe thử'), choose = el('button', '', 'Gửi');
-        listen.type = choose.type = 'button';
-        listen.addEventListener('click', () => play(soundUrl(sound.id)));
-        choose.addEventListener('click', () => {
-            togglePanel('');
-            void send('audible', sound.id);
-        });
-        row.append(el('span', '', sound.name), listen, choose);
-        return row;
-    }));
-    mountFont(pops.find((pop) => pop.dataset.chatPop === 'format')!, input);
+    pops.find((pop) => pop.dataset.chatPop === 'audibles')?.replaceChildren(
+        el('strong', '', 'Âm thanh Yahoo có sẵn'),
+        ...audibles.map((sound) => {
+            const row = el('div');
+            const listen = el('button', '', 'Nghe thử'),
+                choose = el('button', '', 'Gửi');
+            listen.type = choose.type = 'button';
+            listen.addEventListener('click', () => play(soundUrl(sound.id)));
+            choose.addEventListener('click', () => {
+                togglePanel('');
+                void send('audible', sound.id);
+            });
+            row.append(el('span', '', sound.name), listen, choose);
+            return row;
+        }),
+    );
+    mountFont(
+        pops.find((pop) => pop.dataset.chatPop === 'format')!,
+        input,
+    );
     root.classList.toggle('no-images', recall('images') === 'hidden');
-    part('images').addEventListener('click', () => remember('images', root.classList.toggle('no-images') ? 'hidden' : 'shown'));
+    part('images').addEventListener('click', () =>
+        remember('images', root.classList.toggle('no-images') ? 'hidden' : 'shown'),
+    );
     renderMute();
     mute.addEventListener('click', () => {
         muted = !muted;
@@ -600,7 +752,10 @@ export function mountChatPage(): void {
             if (event.by !== active) return refreshFriends(); // mình xem ở tab khác: số chưa đọc đổi
             let changed = false;
             for (const m of messages.values()) {
-                if (m.from === me && !m.read_at && m.id <= event.up_to) { m.read_at = event.read_at; changed = true; } // uuid v7 sắp theo thời gian
+                if (m.from === me && !m.read_at && m.id <= event.up_to) {
+                    m.read_at = event.read_at;
+                    changed = true;
+                } // uuid v7 sắp theo thời gian
             }
             if (changed) renderLog(false);
             return;
@@ -615,20 +770,29 @@ export function mountChatPage(): void {
         }
         refreshFriends(); // dòng xem trước, số chưa đọc, tiếng báo của bạn khác
     }
-    const unlisten = onChat((event) => {
-        if (!root!.isConnected) return unlisten(); // đã rời trang
-        receive(event).catch(fail);
-    }, () => void poll());
+    const unlisten = onChat(
+        (event) => {
+            if (!root!.isConnected) return unlisten(); // đã rời trang
+            receive(event).catch(fail);
+        },
+        () => void poll(),
+    );
     // Xem tin chỉ tính khi cửa sổ đang dùng: quay lại tab thì đánh dấu đã xem.
-    const seen = () => { if (root!.isConnected && active) markRead(active).catch(fail); };
+    const seen = () => {
+        if (root!.isConnected && active) markRead(active).catch(fail);
+    };
     window.addEventListener('focus', seen);
     document.addEventListener('visibilitychange', seen);
-    const timer = window.setInterval(() => { if (!live()) void poll(); }, 3000);
+    const timer = window.setInterval(() => {
+        if (!live()) void poll();
+    }, 3000);
     renderLog(false);
     loadFriends()
         .then(() => {
             const id = location.pathname.match(/^\/tin-nhan\/([0-9a-f-]{36})$/)?.[1] ?? '';
-            const wanted = id ? friends.find((f) => f.id === id)?.username : new URLSearchParams(location.search).get('voi');
+            const wanted = id
+                ? friends.find((f) => f.id === id)?.username
+                : new URLSearchParams(location.search).get('voi');
             if (wanted) void open(wanted);
             else if (id) setAddress('/tin-nhan'); // không còn là bạn bè, hoặc địa chỉ sai
         })
