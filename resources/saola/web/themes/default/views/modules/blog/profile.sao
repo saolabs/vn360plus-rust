@@ -1,5 +1,4 @@
 @await
-<script setup lang="ts">
 @vars(
     pageTheme: string = 'classic',
     authUser: Record<string, any> = {},
@@ -20,7 +19,6 @@
     reviewsUrl: string = '',
     formErrors: string[] = []
 )
-</script>
 <template>
     @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice, blogCssUrl: blog['css_url'] })
     @section('html:lang', 'vi')

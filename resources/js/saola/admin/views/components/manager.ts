@@ -952,7 +952,7 @@ class ViewView extends View {
                                                             }),
                                                             this.text('                                    '),
                                                             this.reactive(`e1r1k11r1k2212l11l2-${row['id']}`, "foreach", parentReactive, parentElement, ["data"], (parentReactive: any, parentElement: any) => {
-                                                                return this.__foreach(data['columns'], (column: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
+                                                                return this.__foreach(data['columns'], (column: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity2: any) => [
                                                                     this.html(`e1r1k11r1k2212l11l21-${row['id']}-${column['key']}`, "td", parentElement,
                                                                         { attrs: { "data-column": { type: 'binding', value: column['key'], factory: () => column['key'], stateKeys: [] } } },
                                                                         (parentElement: any) => [
@@ -1048,7 +1048,7 @@ class ViewView extends View {
                                                                     (parentElement: any) => [
                                                                     this.text('\n'),
                                                                     this.text('                                        '),
-                                                                    ...this.__foreach(row['actions'], (action: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
+                                                                    ...this.__foreach(row['actions'], (action: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity2: any) => [
                                                                             this.text('                                            '),
                                                                             this.reactive(`e1r1k11r1k2212l1111l1r1-${row['id']}-${action['operation']}`, "if", parentReactive, parentElement, [], (parentReactive: any, parentElement: any) => {
                                                                                 const reactiveContents = [];
@@ -1432,7 +1432,7 @@ class ViewView extends View {
                                     return this.__foreach([fieldEpoch], (epoch: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
                                         this.text('                        '),
                                         this.reactive(`e1r1k222l2l1-${epoch}`, "foreach", parentReactive, parentElement, ["sections"], (parentReactive: any, parentElement: any) => {
-                                            return this.__foreach(sections, (section: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
+                                            return this.__foreach(sections, (section: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity2: any) => [
                                                 this.text('                            '),
                                                 this.reactive(`e1r1k222l2l1r1-${epoch}-${section['key']}`, "if", parentReactive, parentElement, ["activeSection", "data"], (parentReactive: any, parentElement: any) => {
                                                     const reactiveContents = [];
@@ -1465,7 +1465,7 @@ class ViewView extends View {
                                                                 return reactiveContents;
                                                             }),
                                                             this.text('                                    '),
-                                                            ...this.__foreach(section['fields'], (field: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
+                                                            ...this.__foreach(section['fields'], (field: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity3: any) => [
                                                                     this.html(`e1r1k222l2l1r1k11l21-${epoch}-${section['key']}-${field['key']}`, "div", parentElement,
                                                                         { classes: [{ type: 'static', value: "sa-admin-form-field" }, { type: 'dynamic', factory: () => `${(field['span'] ?? '') === 'full' || field['type'] === 'textarea' ? 'sa-admin-field-wide' : ''}`, stateKeys: [] }] },
                                                                         (parentElement: any) => [

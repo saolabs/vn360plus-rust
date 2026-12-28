@@ -1601,7 +1601,7 @@ class ViewView extends View {
                                                 (parentElement: any) => [
                                                 this.text('\n'),
                                                 this.text('                            '),
-                                                ...this.__foreach(topic['posts'], (tp: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
+                                                ...this.__foreach(topic['posts'], (tp: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity2: any) => [
                                                         this.html(`scontent-r1k113l4122l11-${topic['slug']}-${tp['id']}`, "a", parentElement,
                                                             { attrs: { "href": { type: 'binding', value: tp['url'], factory: () => tp['url'], stateKeys: [] }, "title": { type: 'binding', value: tp['title'], factory: () => tp['title'], stateKeys: [] } } },
                                                             (parentElement: any) => [
@@ -2545,7 +2545,7 @@ class ViewView extends View {
                                                     (parentElement: any) => [
                                                     this.text('\n'),
                                                     this.text('                                '),
-                                                    ...this.__foreach(topic['posts'], (tp: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
+                                                    ...this.__foreach(topic['posts'], (tp: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity2: any) => [
                                                             this.html(`scontent-r2k1112l6122l11-${topic['slug']}-${tp['id']}`, "a", parentElement,
                                                                 { attrs: { "href": { type: 'binding', value: tp['url'], factory: () => tp['url'], stateKeys: [] }, "title": { type: 'binding', value: tp['title'], factory: () => tp['title'], stateKeys: [] } } },
                                                                 (parentElement: any) => [

@@ -341,8 +341,7 @@ class ViewView extends View {
                                     this.html(`scontent-1211r1k11`, "span", parentElement, {}, (parentElement: any) => [
                                         this.text('· '),
                                         this.output(`scontent-1211r1k11o1`, parentElement, true, ["activeAlbum"], (parentElement: any) => activeAlbum)
-                                    ]),
-                                    this.text('\n')
+                                    ])
                                     );
                                 }
                                 return reactiveContents;

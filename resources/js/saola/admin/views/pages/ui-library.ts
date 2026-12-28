@@ -247,7 +247,7 @@ class ViewView extends View {
                             this.text('\n'),
                             this.text('                '),
                             this.reactive(`scontent-l112l1-${variant['id']}`, "foreach", parentReactive, parentElement, ["samples"], (parentReactive: any, parentElement: any) => {
-                                return this.__foreach(samples['colors'] ?? [], (color: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
+                                return this.__foreach(samples['colors'] ?? [], (color: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity2: any) => [
                                     this.text('                    '),
                                     this.include(`scontent-l112l1c1-${variant['id']}-${color}`, __base__+'components.ui.button', parentElement, [], (parentElement: any) => ({"data": {label: color, color: color, variant: variant['id'] === 'solid-rounded' ? 'solid' : variant['id'], rounded: variant['rounded'], action: variant['id'] + ':' + color}}), { "action": (id: any) => App.Admin.notify(id, 'info') }),
                                     this.text('                ')

@@ -227,8 +227,7 @@ class ViewView extends View {
                                             const reactiveContents = [];
                                             if ((item['icon'] ?? '') !== '') {
                                                 reactiveContents.push(
-                                                this.html(`e1r1k11l11r1k11-${item['id']}`, "i", parentElement, { classes: [{ type: 'static', value: "align-middle" }, { type: 'static', value: "me-2" }, { type: 'dynamic', factory: () => `${item['icon']}`, stateKeys: [] }], attrs: { "aria-hidden": { type: 'static', value: "true" } } }),
-                                                this.text('\n')
+                                                this.html(`e1r1k11l11r1k11-${item['id']}`, "i", parentElement, { classes: [{ type: 'static', value: "align-middle" }, { type: 'static', value: "me-2" }, { type: 'dynamic', factory: () => `${item['icon']}`, stateKeys: [] }], attrs: { "aria-hidden": { type: 'static', value: "true" } } })
                                                 );
                                             }
                                             return reactiveContents;

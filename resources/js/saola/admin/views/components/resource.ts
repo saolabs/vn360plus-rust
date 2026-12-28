@@ -377,7 +377,7 @@ class ViewView extends View {
                                                 this.text('\n'),
                                                 this.text('                                '),
                                                 this.reactive(`r2k11112l11l1-${__loopIdentity}`, "foreach", parentReactive, parentElement, ["page"], (parentReactive: any, parentElement: any) => {
-                                                    return this.__foreach(page['columns'], (column: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
+                                                    return this.__foreach(page['columns'], (column: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity2: any) => [
                                                         this.html(`r2k11112l11l11-${__loopIdentity}-${column['key']}`, "td", parentElement, {}, (parentElement: any) => [
                                                             this.text('\n'),
                                                             this.text('                                        '),

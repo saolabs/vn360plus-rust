@@ -362,8 +362,7 @@ class ViewView extends View {
                                                     const reactiveContents = [];
                                                     if ((action['icon'] ?? '') !== '') {
                                                         reactiveContents.push(
-                                                        this.html(`e1r8k11l1r1k11r1k11-${action['label']}`, "i", parentElement, { classes: [{ type: 'static', value: "ms-1" }, { type: 'static', value: "align-middle" }, { type: 'static', value: "lh-1" }, { type: 'dynamic', factory: () => `${action['icon']}`, stateKeys: [] }], attrs: { "aria-hidden": { type: 'static', value: "true" } } }),
-                                                        this.text('\n')
+                                                        this.html(`e1r8k11l1r1k11r1k11-${action['label']}`, "i", parentElement, { classes: [{ type: 'static', value: "ms-1" }, { type: 'static', value: "align-middle" }, { type: 'static', value: "lh-1" }, { type: 'dynamic', factory: () => `${action['icon']}`, stateKeys: [] }], attrs: { "aria-hidden": { type: 'static', value: "true" } } })
                                                         );
                                                     }
                                                     return reactiveContents;
@@ -385,8 +384,7 @@ class ViewView extends View {
                                                     const reactiveContents = [];
                                                     if ((action['icon'] ?? '') !== '') {
                                                         reactiveContents.push(
-                                                        this.html(`e1r8k11l1r1k21r1k11-${action['label']}`, "i", parentElement, { classes: [{ type: 'static', value: "ms-1" }, { type: 'static', value: "align-middle" }, { type: 'static', value: "lh-1" }, { type: 'dynamic', factory: () => `${action['icon']}`, stateKeys: [] }], attrs: { "aria-hidden": { type: 'static', value: "true" } } }),
-                                                        this.text('\n')
+                                                        this.html(`e1r8k11l1r1k21r1k11-${action['label']}`, "i", parentElement, { classes: [{ type: 'static', value: "ms-1" }, { type: 'static', value: "align-middle" }, { type: 'static', value: "lh-1" }, { type: 'dynamic', factory: () => `${action['icon']}`, stateKeys: [] }], attrs: { "aria-hidden": { type: 'static', value: "true" } } })
                                                         );
                                                     }
                                                     return reactiveContents;

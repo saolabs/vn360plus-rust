@@ -552,8 +552,7 @@ class ViewView extends View {
                                                                 __sc14,
                                                                 (parentElement: any) => [
                                                                 this.text('Đang trực tuyến')
-                                                                ]),
-                                                            this.text('\n')
+                                                                ])
                                                             );
                                                         }
                                                         return reactiveContents;

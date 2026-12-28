@@ -551,9 +551,9 @@ class ViewView extends View {
                                             (parentElement: any) => [
                                             this.text('\n'),
                                             this.text('                                '),
-                                            ...this.__foreach(list['items'], (item: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
-                                                    this.html(`scontent-1222l112l11-${list['type']}-${__loopIdentity}`, "li", parentElement, {}, (parentElement: any) => [
-                                                        this.output(`scontent-1222l112l11o1-${list['type']}-${__loopIdentity}`, parentElement, true, [], (parentElement: any) => item)
+                                            ...this.__foreach(list['items'], (item: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity2: any) => [
+                                                    this.html(`scontent-1222l112l11-${list['type']}-${__loopIdentity2}`, "li", parentElement, {}, (parentElement: any) => [
+                                                        this.output(`scontent-1222l112l11o1-${list['type']}-${__loopIdentity2}`, parentElement, true, [], (parentElement: any) => item)
                                                     ]),
                                                     this.text('\n')
                                             ], undefined, true, "block-content-div-1-div-2-section-2-div-2-foreach-1-div-1-ul-2-foreach-1", 0),
@@ -732,8 +732,7 @@ class ViewView extends View {
                                                     __sc16,
                                                     (parentElement: any) => [
                                                     this.text('Chờ duyệt')
-                                                    ]),
-                                                this.text('\n')
+                                                    ])
                                                 );
                                             }
                                             return reactiveContents;

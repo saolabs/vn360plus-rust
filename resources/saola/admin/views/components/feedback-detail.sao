@@ -1,5 +1,5 @@
 <script setup lang="ts">
-    @vars(value: string = '', row: any = {}, column: any = {})
+    @vars(value: string = '', row: {revision?: string; values?: Record<string, string>; detail?: {message: string; at: string; labels: Record<string, string>; statuses: Array<{value: string; label: string}>; canUpdate: boolean; endpoint: string; csrf: string; close: string; failed: string}} = {}, column: Record<string, unknown> = {})
     @states({open: false, busy: false, error: ''})
 
     function show() { setError(''); setOpen(true); }

@@ -523,7 +523,7 @@ class ViewView extends View {
                                                             return reactiveContents;
                                                         }),
                                                         this.text('                                '),
-                                                        ...this.__foreach(item['children'], (child: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
+                                                        ...this.__foreach(item['children'], (child: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity2: any) => [
                                                                 this.html(`e122l1r1k11r1k11l21-${item['key']}-${child['key']}`, "li", parentElement, {}, (parentElement: any) => [
                                                                     this.html(`e122l1r1k11r1k11l211-${item['key']}-${child['key']}`, "a", parentElement,
                                                                         { classes: [{ type: 'static', value: "sa-admin-nav-child nav-link" }, { type: 'binding', value: "is-active active", factory: () => child['active'], stateKeys: [] }], attrs: { "href": { type: 'binding', value: child['url'], factory: () => child['url'], stateKeys: [] }, "aria-current": { type: 'binding', value: child['active'] ? 'page' : 'false', factory: () => child['active'] ? 'page' : 'false', stateKeys: [] } }, events: { click: [{"handler":"closeMenu","params":[]}] } },
@@ -955,7 +955,7 @@ class ViewView extends View {
                                                                     ]),
                                                                 this.text('\n'),
                                                                 this.text('                                    '),
-                                                                ...this.__foreach(item['children'], (child: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
+                                                                ...this.__foreach(item['children'], (child: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity2: any) => [
                                                                         this.text('                                        '),
                                                                         this.reactive(`e1321111l1r1k1r1k1l1r1-${item['key']}-${child['key']}`, "if", parentReactive, parentElement, [], (parentReactive: any, parentElement: any) => {
                                                                             const reactiveContents = [];

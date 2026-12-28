@@ -164,8 +164,7 @@ class ViewView extends View {
                                 __sc1,
                                 (parentElement: any) => [
                                 this.text('*')
-                                ]),
-                            this.text('\n')
+                                ])
                             );
                         }
                         return reactiveContents;

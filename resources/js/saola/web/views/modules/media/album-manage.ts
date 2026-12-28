@@ -388,11 +388,11 @@ class ViewView extends View {
                                                 this.text('\n'),
                                                 this.text('                                '),
                                                 this.reactive(`scontent-1122l3116l1-${al['key']}`, "foreach", parentReactive, parentElement, ["categories"], (parentReactive: any, parentElement: any) => {
-                                                    return this.__foreach(categories, (c: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
-                                                        this.html(`scontent-1122l3116l11-${al['key']}-${__loopIdentity}`, "option", parentElement,
+                                                    return this.__foreach(categories, (c: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity2: any) => [
+                                                        this.html(`scontent-1122l3116l11-${al['key']}-${__loopIdentity2}`, "option", parentElement,
                                                             { attrs: { "value": { type: 'binding', value: c, factory: () => c, stateKeys: [] } }, props: { "selected": { type: 'binding', factory: () => al['category'] === c, stateKeys: [] } } },
                                                             (parentElement: any) => [
-                                                            this.output(`scontent-1122l3116l11o1-${al['key']}-${__loopIdentity}`, parentElement, true, [], (parentElement: any) => c)
+                                                            this.output(`scontent-1122l3116l11o1-${al['key']}-${__loopIdentity2}`, parentElement, true, [], (parentElement: any) => c)
                                                             ]),
                                                         this.text('\n')
                                                     ], undefined, true, "block-content-div-1-div-1-section-2-div-2-foreach-3-div-1-form-1-select-6-foreach-1", 0)

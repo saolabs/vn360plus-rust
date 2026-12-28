@@ -221,8 +221,7 @@ class ViewView extends View {
                                 reactiveContents.push(
                                 this.html(`r1k11r2k11`, "strong", parentElement, {}, (parentElement: any) => [
                                     this.output(`r1k11r2k11o1`, parentElement, true, ["data"], (parentElement: any) => data['title'])
-                                ]),
-                                this.text('\n')
+                                ])
                                 );
                             }
                             return reactiveContents;

@@ -40,11 +40,9 @@
 {% endfor %}<!--s:r:{{ __VIEW_ID__ }}-e121412l1-e-->                        </tbody>
                     </table>
                     <datalist class="{{ __VIEW_ID__ }}-e12142" id="sa-admin-countries">
-<!--s:r:{{ __VIEW_ID__ }}-e12142l1-s-->{% for item in (editor['reference']['countries'] if (editor['reference']['countries'] is defined and editor['reference']['countries'] is not none) else []) %}{% set __l1 = loop.index0 %}<option class="{{ __VIEW_ID__ }}-e12142l11-{{ __l1 }}"{% set __a = item['code'] %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %}{% set __a = item['name'] %}{% if __a is not none and __a is not false %} label="{{ __a }}"{% endif %}></option>
-{% endfor %}<!--s:r:{{ __VIEW_ID__ }}-e12142l1-e--></datalist>
+<!--s:r:{{ __VIEW_ID__ }}-e12142l1-s-->{% for item in (editor['reference']['countries'] if (editor['reference']['countries'] is defined and editor['reference']['countries'] is not none) else []) %}{% set __l1 = loop.index0 %}<option class="{{ __VIEW_ID__ }}-e12142l11-{{ __l1 }}"{% set __a = item['code'] %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %}{% set __a = item['name'] %}{% if __a is not none and __a is not false %} label="{{ __a }}"{% endif %}></option>{% endfor %}<!--s:r:{{ __VIEW_ID__ }}-e12142l1-e--></datalist>
                     <datalist class="{{ __VIEW_ID__ }}-e12143" id="sa-admin-currencies">
-<!--s:r:{{ __VIEW_ID__ }}-e12143l1-s-->{% for item in (editor['reference']['currencies'] if (editor['reference']['currencies'] is defined and editor['reference']['currencies'] is not none) else []) %}{% set __l1 = loop.index0 %}<option class="{{ __VIEW_ID__ }}-e12143l11-{{ __l1 }}"{% set __a = item['code'] %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %}{% set __a = item['name'] %}{% if __a is not none and __a is not false %} label="{{ __a }}"{% endif %}></option>
-{% endfor %}<!--s:r:{{ __VIEW_ID__ }}-e12143l1-e--></datalist>
+<!--s:r:{{ __VIEW_ID__ }}-e12143l1-s-->{% for item in (editor['reference']['currencies'] if (editor['reference']['currencies'] is defined and editor['reference']['currencies'] is not none) else []) %}{% set __l1 = loop.index0 %}<option class="{{ __VIEW_ID__ }}-e12143l11-{{ __l1 }}"{% set __a = item['code'] %}{% if __a is not none and __a is not false %} value="{{ __a }}"{% endif %}{% set __a = item['name'] %}{% if __a is not none and __a is not false %} label="{{ __a }}"{% endif %}></option>{% endfor %}<!--s:r:{{ __VIEW_ID__ }}-e12143l1-e--></datalist>
                 </div>
             </fieldset>
             <div class="{{ __VIEW_ID__ }}-e122 sa-admin-form-actions">

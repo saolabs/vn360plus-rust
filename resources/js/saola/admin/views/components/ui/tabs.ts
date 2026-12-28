@@ -222,8 +222,7 @@ class ViewView extends View {
                                         const reactiveContents = [];
                                         if ((item['icon'] ?? '') !== '') {
                                             reactiveContents.push(
-                                            this.html(`e11l111r1k11-${item['id']}`, "i", parentElement, { classes: [{ type: 'static', value: "align-middle" }, { type: 'static', value: "me-1" }, { type: 'dynamic', factory: () => `${item['icon']}`, stateKeys: [] }], attrs: { "aria-hidden": { type: 'static', value: "true" } } }),
-                                            this.text('\n')
+                                            this.html(`e11l111r1k11-${item['id']}`, "i", parentElement, { classes: [{ type: 'static', value: "align-middle" }, { type: 'static', value: "me-1" }, { type: 'dynamic', factory: () => `${item['icon']}`, stateKeys: [] }], attrs: { "aria-hidden": { type: 'static', value: "true" } } })
                                             );
                                         }
                                         return reactiveContents;
@@ -254,8 +253,7 @@ class ViewView extends View {
                                     (parentElement: any) => [
                                     this.output(`e12l111o1-${item['id']}`, parentElement, true, [], (parentElement: any) => item['text'] ?? '')
                                     ])
-                                ]),
-                            this.text('\n')
+                                ])
                         ], (item: any) => item['id'], true, "div-1-div-2-foreach-1", 0)
                     })
                     ]),

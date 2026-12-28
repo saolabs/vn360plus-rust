@@ -235,17 +235,16 @@ class ViewView extends View {
                                         ]),
                                     this.text('\n'),
                                     this.text('                            '),
-                                    ...this.__foreach(row['cells'], (cell: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
-                                            this.html(`e112l11l11-${row['key']}-${__loopIdentity}`, "td", parentElement,
+                                    ...this.__foreach(row['cells'], (cell: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity2: any) => [
+                                            this.html(`e112l11l11-${row['key']}-${__loopIdentity2}`, "td", parentElement,
                                                 __sc6,
                                                 (parentElement: any) => [
                                                 this.text('\n'),
-                                                this.reactive(`e112l11l11r1-${row['key']}-${__loopIdentity}`, "if", parentReactive, parentElement, [], (parentReactive: any, parentElement: any) => {
+                                                this.reactive(`e112l11l11r1-${row['key']}-${__loopIdentity2}`, "if", parentReactive, parentElement, [], (parentReactive: any, parentElement: any) => {
                                                     const reactiveContents = [];
                                                     if (cell['enabled']) {
                                                         reactiveContents.push(
-                                                        this.html(`e112l11l11r1k11-${row['key']}-${__loopIdentity}`, "input", parentElement, { classes: [{ type: 'static', value: "form-check-input" }], attrs: { "type": { type: 'static', value: "checkbox" } }, props: { "checked": { type: 'binding', factory: () => cell['all'], stateKeys: [] }, "disabled": { type: 'binding', factory: () => locked || field['readOnly'], stateKeys: ["field", "locked"] } }, events: { change: [{"handler":"toggleMany","params":[cell['values'],"@EVENT"]}] } }),
-                                                        this.text('\n')
+                                                        this.html(`e112l11l11r1k11-${row['key']}-${__loopIdentity2}`, "input", parentElement, { classes: [{ type: 'static', value: "form-check-input" }], attrs: { "type": { type: 'static', value: "checkbox" } }, props: { "checked": { type: 'binding', factory: () => cell['all'], stateKeys: [] }, "disabled": { type: 'binding', factory: () => locked || field['readOnly'], stateKeys: ["field", "locked"] } }, events: { change: [{"handler":"toggleMany","params":[cell['values'],"@EVENT"]}] } })
                                                         );
                                                     }
                                                     return reactiveContents;

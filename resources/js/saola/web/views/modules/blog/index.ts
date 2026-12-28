@@ -883,7 +883,7 @@ class ViewView extends View {
                                                         (parentElement: any) => [
                                                         this.text('\n'),
                                                         this.text('                                    '),
-                                                        ...this.__foreach(post['tags'], (tag: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
+                                                        ...this.__foreach(post['tags'], (tag: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity2: any) => [
                                                                 this.html(`scontent-12212l31r1k11l11-${post['id']}-${tag['slug']}`, "a", parentElement,
                                                                     { classes: [{ type: 'static', value: "y360-badge" }], attrs: { "href": { type: 'binding', value: `${blog['entries_url']}?tag=${tag['slug']}`, factory: () => `${blog['entries_url']}?tag=${tag['slug']}`, stateKeys: ["blog"] } } },
                                                                     (parentElement: any) => [

@@ -447,7 +447,7 @@ class ViewView extends View {
                                         this.text('\n'),
                                         this.text('                '),
                                         this.reactive(`e111l312l1-${epoch}`, "foreach", parentReactive, parentElement, ["fields"], (parentReactive: any, parentElement: any) => {
-                                            return this.__foreach(fields, (field: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
+                                            return this.__foreach(fields, (field: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity2: any) => [
                                                 this.html(`e111l312l11-${epoch}-${field['key']}`, "div", parentElement,
                                                     { classes: [{ type: 'static', value: "sa-admin-form-field" }, { type: 'binding', value: "sa-admin-field-wide", factory: () => field['type'] === 'textarea' || field['type'] === 'richtext', stateKeys: [] }] },
                                                     (parentElement: any) => [
@@ -670,11 +670,11 @@ class ViewView extends View {
                                                                 (parentElement: any) => [
                                                                 this.text('\n'),
                                                                 this.text('                                '),
-                                                                ...this.__foreach(field['options'], (option: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
-                                                                        this.html(`e111l312l11r1k51l11-${epoch}-${field['key']}-${__loopIdentity}`, "option", parentElement,
+                                                                ...this.__foreach(field['options'], (option: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity3: any) => [
+                                                                        this.html(`e111l312l11r1k51l11-${epoch}-${field['key']}-${__loopIdentity3}`, "option", parentElement,
                                                                             { attrs: { "value": { type: 'binding', value: option['value'], factory: () => option['value'], stateKeys: [] } }, props: { "selected": { type: 'binding', factory: () => option['value'] === field['value'], stateKeys: [] } } },
                                                                             (parentElement: any) => [
-                                                                            this.output(`e111l312l11r1k51l11o1-${epoch}-${field['key']}-${__loopIdentity}`, parentElement, true, [], (parentElement: any) => option['label'])
+                                                                            this.output(`e111l312l11r1k51l11o1-${epoch}-${field['key']}-${__loopIdentity3}`, parentElement, true, [], (parentElement: any) => option['label'])
                                                                             ]),
                                                                         this.text('\n')
                                                                 ], undefined, true, "div-1-section-1-form-1-foreach-3-fieldset-1-div-2-foreach-1-div-1-rc-if-1-case_5-select-1-foreach-1", 0),

@@ -413,8 +413,7 @@ class ViewView extends View {
                                                     __sc12,
                                                     (parentElement: any) => [
                                                     this.text('Máy của bạn')
-                                                    ]),
-                                                this.text('\n')
+                                                    ])
                                                 );
                                             }
                                             return reactiveContents;
@@ -432,7 +431,7 @@ class ViewView extends View {
                                                 this.html(`scontent-132l21r1k111-${platform['os']}`, "tbody", parentElement, {}, (parentElement: any) => [
                                                     this.text('\n'),
                                                     this.text('                                '),
-                                                    ...this.__foreach(platform['files'], (file: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
+                                                    ...this.__foreach(platform['files'], (file: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity2: any) => [
                                                             this.html(`scontent-132l21r1k111l11-${platform['os']}-${file['name']}`, "tr", parentElement, {}, (parentElement: any) => [
                                                                 this.text('\n'),
                                                                 this.text('                                    '),
@@ -476,9 +475,9 @@ class ViewView extends View {
                                     this.html(`scontent-132l212-${platform['os']}`, "ol", parentElement, {}, (parentElement: any) => [
                                         this.text('\n'),
                                         this.text('                            '),
-                                        ...this.__foreach(platform['steps'], (step: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
-                                                this.html(`scontent-132l212l11-${platform['os']}-${__loopIdentity}`, "li", parentElement, {}, (parentElement: any) => [
-                                                    this.output(`scontent-132l212l11o1-${platform['os']}-${__loopIdentity}`, parentElement, true, [], (parentElement: any) => step)
+                                        ...this.__foreach(platform['steps'], (step: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity2: any) => [
+                                                this.html(`scontent-132l212l11-${platform['os']}-${__loopIdentity2}`, "li", parentElement, {}, (parentElement: any) => [
+                                                    this.output(`scontent-132l212l11o1-${platform['os']}-${__loopIdentity2}`, parentElement, true, [], (parentElement: any) => step)
                                                 ]),
                                                 this.text('\n')
                                         ], undefined, true, "block-content-div-1-section-3-div-2-foreach-2-div-1-ol-2-foreach-1", 0),

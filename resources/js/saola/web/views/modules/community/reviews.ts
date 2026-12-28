@@ -474,8 +474,7 @@ class ViewView extends View {
                                                             { attrs: { "value": { type: 'binding', value: k['key'], factory: () => k['key'], stateKeys: [] } } },
                                                             (parentElement: any) => [
                                                             this.output(`scontent-2212r2k1122l11o1-${k['key']}`, parentElement, true, [], (parentElement: any) => k['label'])
-                                                            ]),
-                                                        this.text('\n')
+                                                            ])
                                                     ], (k: any) => k['key'], true, "block-content-div-2-aside-2-section-1-div-2-rc-if-2-case_1-form-1-div-2-select-2-foreach-1", 1, [])
                                                 })
                                                 ]),

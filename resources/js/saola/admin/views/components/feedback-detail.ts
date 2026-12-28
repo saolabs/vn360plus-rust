@@ -27,8 +27,8 @@ const __VIEW_CONFIG__ = {
  */
 export interface ViewProps {
     value?: string;
-    row?: any;
-    column?: any;
+    row?: {revision?: string; values?: Record<string, string>; detail?: {message: string; at: string; labels: Record<string, string>; statuses: Array<{value: string; label: string}>; canUpdate: boolean; endpoint: string; csrf: string; close: string; failed: string}};
+    column?: Record<string, unknown>;
     /** viewId server gán khi hydrate */
     __SSR_VIEW_ID__?: string;
     [key: string]: any;
@@ -73,7 +73,7 @@ class ViewView extends View {
 
 
         const __UPDATE_DATA_TRAIT__: any = {};
-        let {value = '', row = {}, column = {}}: { value?: string; row?: any; column?: any } = __data__;
+        let {value = '', row = {}, column = {}}: { value?: string; row?: {revision?: string; values?: Record<string, string>; detail?: {message: string; at: string; labels: Record<string, string>; statuses: Array<{value: string; label: string}>; canUpdate: boolean; endpoint: string; csrf: string; close: string; failed: string}}; column?: Record<string, unknown> } = __data__;
         __STATE__.__.register('value', value);
         __STATE__.__.register('row', row);
         __STATE__.__.register('column', column);

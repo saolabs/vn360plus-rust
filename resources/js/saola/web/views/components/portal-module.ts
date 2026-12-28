@@ -1372,9 +1372,9 @@ class ViewView extends View {
                                                         (parentElement: any) => [
                                                         this.text('\n'),
                                                         this.text('                        '),
-                                                        ...this.__foreach(list['items'], (item: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
-                                                                this.html(`r1k112r12_k11l212l11-${list['type']}-${__loopIdentity}`, "li", parentElement, {}, (parentElement: any) => [
-                                                                    this.output(`r1k112r12_k11l212l11o1-${list['type']}-${__loopIdentity}`, parentElement, true, [], (parentElement: any) => item)
+                                                        ...this.__foreach(list['items'], (item: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity2: any) => [
+                                                                this.html(`r1k112r12_k11l212l11-${list['type']}-${__loopIdentity2}`, "li", parentElement, {}, (parentElement: any) => [
+                                                                    this.output(`r1k112r12_k11l212l11o1-${list['type']}-${__loopIdentity2}`, parentElement, true, [], (parentElement: any) => item)
                                                                 ]),
                                                                 this.text('\n')
                                                         ], undefined, true, "rc-if-1-case_1-section-1-div-2-rc-if-12-case_1-div-1-foreach-2-div-1-ul-2-foreach-1", 0),

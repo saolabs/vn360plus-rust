@@ -663,8 +663,7 @@ class ViewView extends View {
                                 this.text('\n'),
                                 this.reactive(`e12142l1`, "foreach", parentReactive, parentElement, ["editor"], (parentReactive: any, parentElement: any) => {
                                     return this.__foreach(editor['reference']['countries'] ?? [], (item: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
-                                        this.html(`e12142l11-${__loopIdentity}`, "option", parentElement, { attrs: { "value": { type: 'binding', value: item['code'], factory: () => item['code'], stateKeys: [] }, "label": { type: 'binding', value: item['name'], factory: () => item['name'], stateKeys: [] } } }),
-                                        this.text('\n')
+                                        this.html(`e12142l11-${__loopIdentity}`, "option", parentElement, { attrs: { "value": { type: 'binding', value: item['code'], factory: () => item['code'], stateKeys: [] }, "label": { type: 'binding', value: item['name'], factory: () => item['name'], stateKeys: [] } } })
                                     ], undefined, true, "section-1-form-2-fieldset-1-div-4-datalist-2-foreach-1", 1, [])
                                 })
                                 ]),
@@ -676,8 +675,7 @@ class ViewView extends View {
                                 this.text('\n'),
                                 this.reactive(`e12143l1`, "foreach", parentReactive, parentElement, ["editor"], (parentReactive: any, parentElement: any) => {
                                     return this.__foreach(editor['reference']['currencies'] ?? [], (item: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
-                                        this.html(`e12143l11-${__loopIdentity}`, "option", parentElement, { attrs: { "value": { type: 'binding', value: item['code'], factory: () => item['code'], stateKeys: [] }, "label": { type: 'binding', value: item['name'], factory: () => item['name'], stateKeys: [] } } }),
-                                        this.text('\n')
+                                        this.html(`e12143l11-${__loopIdentity}`, "option", parentElement, { attrs: { "value": { type: 'binding', value: item['code'], factory: () => item['code'], stateKeys: [] }, "label": { type: 'binding', value: item['name'], factory: () => item['name'], stateKeys: [] } } })
                                     ], undefined, true, "section-1-form-2-fieldset-1-div-4-datalist-3-foreach-1", 1, [])
                                 })
                                 ]),

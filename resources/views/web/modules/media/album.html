@@ -18,8 +18,7 @@
             <section class="{{ __VIEW_ID__ }}-scontent-12 y360-box ycntmod" id="album_box">
                 <div class="{{ __VIEW_ID__ }}-scontent-121 y360-box-head rctop">
                     <span class="{{ __VIEW_ID__ }}-scontent-1211">Album ảnh (<!--s:o:{{ __VIEW_ID__ }}-scontent-1211o1-s-->{{ '' if (count(photos)) is none else (count(photos)) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-1211o1-e-->) 
-<!--s:r:{{ __VIEW_ID__ }}-scontent-1211r1-s-->{% if (activeAlbum != '') %}<span class="{{ __VIEW_ID__ }}-scontent-1211r1k11">· <!--s:o:{{ __VIEW_ID__ }}-scontent-1211r1k11o1-s-->{{ '' if (activeAlbum) is none else (activeAlbum) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-1211r1k11o1-e--></span>
-{% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-1211r1-e--></span>
+<!--s:r:{{ __VIEW_ID__ }}-scontent-1211r1-s-->{% if (activeAlbum != '') %}<span class="{{ __VIEW_ID__ }}-scontent-1211r1k11">· <!--s:o:{{ __VIEW_ID__ }}-scontent-1211r1k11o1-s-->{{ '' if (activeAlbum) is none else (activeAlbum) }}<!--s:o:{{ __VIEW_ID__ }}-scontent-1211r1k11o1-e--></span>{% endif %}<!--s:r:{{ __VIEW_ID__ }}-scontent-1211r1-e--></span>
                 </div>
                 <div class="{{ __VIEW_ID__ }}-scontent-122 y360-box-body mbd bd">
                     <!--s:r:{{ __VIEW_ID__ }}-scontent-122r1-s-->{% if (count(formErrors) > 0) %}<div class="{{ __VIEW_ID__ }}-scontent-122r1k11 y360-alert y360-alert-error" role="alert">

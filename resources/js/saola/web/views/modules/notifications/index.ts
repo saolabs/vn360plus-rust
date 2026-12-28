@@ -224,8 +224,7 @@ class ViewView extends View {
                                                 __sc5,
                                                 (parentElement: any) => [
                                                 this.text('Mới')
-                                                ]),
-                                            this.text('\n')
+                                                ])
                                             );
                                         }
                                         return reactiveContents;
@@ -236,8 +235,7 @@ class ViewView extends View {
                                             reactiveContents.push(
                                             this.html(`scontent-12l212r2k11-${n['key']}`, "small", parentElement, {}, (parentElement: any) => [
                                                 this.output(`scontent-12l212r2k11o1-${n['key']}`, parentElement, false, [], (parentElement: any) => n['text_html'])
-                                            ]),
-                                            this.text('\n')
+                                            ])
                                             );
                                         }
                                         return reactiveContents;
