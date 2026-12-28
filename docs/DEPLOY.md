@@ -116,7 +116,7 @@ DNS: thêm bản ghi A `php.vn360plus.com` → IP máy chủ, rồi `certbot --n
 
 `npm run deploy` (`scripts/deploy.sh`, thông tin máy chủ ở `.deploy.env`, không vào git):
 
-1. Kiểm tra đã commit + push, `cargo test`, `scripts/build-sao.sh --check`.
+1. Kiểm tra đã commit + push, `cargo test`, `npm run build:sao -- --check`.
 2. `npm run build`, rồi build binary musl x86_64 trong Docker (`rust:1-bookworm` + `musl-tools`).
 3. Sao lưu DB `vn360plus_rust` (giữ 5 bản), rsync binary + `public/` + `resources/views/` + `lang/` (không đụng `.env`, `storage/`).
 4. Trên máy: `migrate --force`, `lang:sync`, `systemctl restart vn360plus-web vn360plus-queue vn360plus-reverb`, `y360:downloads:sync` (lỗi thì giữ bản cũ).

@@ -25,6 +25,9 @@
 /scripts/server-*.sh
 /target/deploy
 
+# Sinh bởi `saola compile` (nơi đặt thư viện UI)
+/storage/saola/
+
 # Symlink tới gói saola-admin (scripts/link-admin.sh)
 /.saola-admin
 

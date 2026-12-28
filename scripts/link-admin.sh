@@ -14,4 +14,5 @@ else
     console.log(require("path").dirname(p.manifest_path));')"
 fi
 [ -d "$dir/resources/saola/admin" ] || { echo "Thiếu $dir/resources/saola/admin (gói saola-admin >= 0.2.0)." >&2; exit 1; }
-ln -sfn "$dir" .saola-admin
+# `dev:sao` and `dev:vite` run this at the same time: leave a correct link alone, the other one is reading through it.
+[ "$(readlink .saola-admin || true)" = "$dir" ] || ln -sfn "$dir" .saola-admin

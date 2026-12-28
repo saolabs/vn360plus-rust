@@ -1,0 +1,15 @@
+{
+    "serverViews": {
+        "scripts": "resources/js/saola",
+        "templates": "resources/views",
+        "csrOnly": "resources/saola/csr-only.txt",
+        "contexts": {
+            "web": ["resources/saola/web/themes/{theme}/views"],
+            "admin": [
+                ".saola-admin/resources/saola/admin/themes/{theme}/views",
+                "resources/saola/admin/themes/{theme}/views",
+                "resources/saola/admin/views"
+            ]
+        }
+    }
+}

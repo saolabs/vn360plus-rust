@@ -122,7 +122,6 @@ vn360plus-rust/
 │   ├── schema/                  # Schema snapshot của Laravel for Rust
 │   └── seeders/                 # Dữ liệu khởi tạo (DatabaseSeeder)
 ├── scripts/
-│   ├── build-sao.sh             # Biên dịch .sao -> TS (client) + MiniJinja HTML (SSR) qua rust-saoc
 │   ├── publish-assets.sh        # Chép resources/saola/**/assets ra public/static/saola (chạy trong npm run build)
 │   └── link-admin.sh            # Symlink .saola-admin tới gói saola-admin
 ├── tests/                       # Bộ kiểm thử tích hợp HTTP, SSR, API và kiến trúc 3 tầng
@@ -161,7 +160,7 @@ cargo run -- lang:sync
 # (Tùy chọn) Nạp dữ liệu mẫu
 cargo run -- db:seed
 
-# 4. Chạy đồng thời Rust server, queue worker và Vite watcher
+# 4. Chạy đồng thời Rust server, queue worker, Vite và tiến trình `sao` (lưu tệp .sao là tự biên dịch rồi nạp lại trang)
 npm run dev
 ```
 
@@ -170,7 +169,7 @@ npm run dev
 ```bash
 # Biên dịch lại toàn bộ view .sao -> TS + MiniJinja HTML (và kiểm tra đồng bộ CI)
 npm run build:sao
-scripts/build-sao.sh --check
+npm run build:sao -- --check
 
 # Kiểm tra kiểu TypeScript, lint/format frontend & đóng gói production
 npm run types:check

@@ -23,7 +23,7 @@ export default defineConfig({
         alias: {
             // Quy ước Saola: '@' / '@sao/_app' = lớp hệ thống dùng chung (_app), '@<context>' = từng context (app, web, admin…).
             '@': path.resolve(import.meta.dirname, 'resources/saola/_app'),
-            // Nguồn TS/CSS của khu quản trị nằm trong gói saola-admin (không chép vào project); view biên dịch bởi scripts/build-sao.sh.
+            // Nguồn TS/CSS của khu quản trị nằm trong gói saola-admin (không chép vào project); view biên dịch bởi `saola compile`.
             // Một runtime client duy nhất: file của gói (ngoài project) phải nhận cùng bản với project.
             '@saolabs/client': path.resolve(import.meta.dirname, 'node_modules/@saolabs/client'),
             '@sao/admin': adminDir,

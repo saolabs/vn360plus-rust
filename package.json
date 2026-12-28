@@ -2,12 +2,16 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "dev": "concurrently --kill-others --names server,queue,vite --prefix-colors blue,green,magenta \"npm run dev:server\" \"npm run dev:queue\" \"npm run dev:vite\"",
+        "predev": "scripts/link-admin.sh",
+        "dev": "concurrently --kill-others --names server,queue,sao,vite --prefix-colors blue,green,yellow,magenta \"npm run dev:server\" \"npm run dev:queue\" \"npm run dev:sao\" \"npm run dev:vite\"",
         "dev:server": "nodemon --watch src --watch Cargo.toml --watch Cargo.lock --watch .env --ext rs,toml,lock,env --delay 300ms --signal SIGTERM --exec \"cargo run\"",
         "dev:queue": "nodemon --watch src --watch Cargo.toml --watch Cargo.lock --watch .env --ext rs,toml,lock,env --delay 300ms --signal SIGTERM --exec \"cargo run --quiet -- queue:work\"",
+        "predev:sao": "scripts/link-admin.sh",
+        "dev:sao": "saola compile --watch",
         "predev:vite": "scripts/link-admin.sh && scripts/publish-assets.sh",
         "dev:vite": "vp dev",
-        "build:sao": "scripts/build-sao.sh",
+        "prebuild:sao": "scripts/link-admin.sh",
+        "build:sao": "saola compile",
         "prebuild": "scripts/link-admin.sh && scripts/publish-assets.sh",
         "build": "vp build",
         "pretypes:check": "scripts/link-admin.sh",
@@ -27,6 +31,7 @@
         "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
     },
     "devDependencies": {
+        "@saolabs/builder": "^1.18.0",
         "@types/node": "^22.13.5",
         "concurrently": "^10.0.6",
         "laravel-vite-plugin": "^3.2.0",
