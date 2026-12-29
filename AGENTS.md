@@ -17,11 +17,20 @@ Bản Rust của vn360plus (bản PHP gốc ở `../vn360plus`). Giao diện là
 
 ## Commands
 
-- Run tests: `cargo test` (cần Postgres test trong `.env.testing`); kiểm mọi trang SSR: `cargo test --test ssr_pages`
+- Run tests: `cargo test --test <file>`, several `--test` in one command, one case with `cargo test --test <file> <case>`. `cargo test <name>` builds all 42 test files before filtering (cần Postgres test trong `.env.testing`); kiểm mọi trang SSR: `cargo test --test ssr_pages`
 - Biên dịch view: `npm run build:sao` (`saola compile`, nguồn khai ở `serverViews` trong `sao.config.json`; cần `rust-saoc`: bản build cạnh dự án hoặc `cargo install saola-compiler`; nguồn giao diện admin lấy từ gói `saola-admin` cargo đã tải qua symlink `.saola-admin`; sửa gói cục bộ thì đặt `SAOLA_ADMIN_DIR=../saola-admin`); kiểm đầu ra đã commit còn mới: `npm run build:sao -- --check`
 - Run app commands: `laravel <command>` or `cargo run -- <command>` (e.g. `route:list`, `migrate`)
 - Lint/format Rust: `cargo clippy --all-targets` / `cargo fmt`
 - Typecheck/build frontend: `npm run types:check` / `npm run build`
+
+## Working rhythm (mandatory)
+
+Do not edit one detail, build, test and repeat. Full rules: `../saola-kit/.agents/saola/delivery.md`, section "Work in batches".
+
+- Write a whole feature, or all the fixes of a request, tests included; until then the only compile step is `cargo check`.
+- Then `cargo check --tests --message-format=short`, fixing every error of a run before the next one; then, once, `cargo fmt`, `cargo clippy --all-targets`, `npm run build:sao` when views changed, and the test files of the batch in one command.
+- Read all failures, fix them together, rerun only the files that failed. After two failed fixes of the same problem, stop editing and investigate.
+- Run the whole suite (`FULL=1 cargo test --no-fail-fast`; without `FULL=1` a Claude Code hook of the ecosystem folder refuses it) once, at the end, and only when shared code changed (`src/app.rs`, middleware, config, migrations, shared models, dependencies); CI runs it on every push to `main`.
 
 ## Conventions
 
