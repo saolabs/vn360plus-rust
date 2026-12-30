@@ -138,7 +138,7 @@ vn360plus-rust/
 - **Node.js**: `^22.18.0 || ^24.11.0 || >=26.0.0` (kèm `npm`)
 - **PostgreSQL**: 15+ (tạo sẵn database chạy dev và database test)
 - **Redis** *(tùy chọn)*: cho cache/queue và realtime WebSocket (Reverb)
-- **`saola-compiler`** *(khi chỉnh sửa `.sao`)*: binary `../saola-compiler/target/debug/rust-saoc`
+- **`saola-compiler`** *(khi chỉnh sửa `.sao`)*: `cargo install saola-compiler` (lệnh `saola` và `rust-saoc`)
 
 ### Khởi tạo & Chạy Dev
 
