@@ -1,11 +1,6 @@
 import { View, ViewController, app, Application } from '@saolabs/client';
 import type { ViewConfigThis } from '@saolabs/client';
 
-import { submitUserForm } from '@sao/_app/UserForms';
-
-                                                                                                                                                                                                                    
-                                     
-
 
 const __VIEW_PATH__ = 'web.modules.profile.account';
 const __VIEW_NAMESPACE__ = 'web.modules.profile.';
@@ -89,7 +84,7 @@ class ViewView extends View {
 
 
         const __UPDATE_DATA_TRAIT__: any = {};
-        let {user = {"id": "", "name": "", "email": ""}, profileUrl = '', passwordUrl = '', csrf = '', notice = '', formErrors = [], authUser = {}}: { user?: {id: string; name: string; email: string}; profileUrl?: any; passwordUrl?: any; csrf?: any; notice?: any; formErrors?: string[]; authUser?: Record<string, any> } = __data__;
+        let {user = {"id": "", "name": "", "email": ""}, profileUrl = '', passwordUrl = '', csrf = '', notice = '', formErrors = [], authUser = {}}: { user?: {id: string; name: string; email: string}; profileUrl?: string; passwordUrl?: string; csrf?: string; notice?: string; formErrors?: string[]; authUser?: Record<string, any> } = __data__;
         __STATE__.__.register('user', user);
         __STATE__.__.register('profileUrl', profileUrl);
         __STATE__.__.register('passwordUrl', passwordUrl);
@@ -97,34 +92,6 @@ class ViewView extends View {
         __STATE__.__.register('notice', notice);
         __STATE__.__.register('formErrors', formErrors);
         __STATE__.__.register('authUser', authUser);
-        const set$error = __STATE__.__.register('error');
-        let error: any = '';
-        const setError = (state: any) => {
-            error = state;
-            set$error(state);
-        };
-        __STATE__.__.setters.setError = setError;
-        __STATE__.__.setters.error = setError;
-        const update$error = (value: any) => {
-            if(__STATE__.__.canUpdateStateByKey){
-                updateStateByKey('error', value);
-                error = value;
-            }
-        };
-        const set$busy = __STATE__.__.register('busy');
-        let busy: any = false;
-        const setBusy = (state: any) => {
-            busy = state;
-            set$busy(state);
-        };
-        __STATE__.__.setters.setBusy = setBusy;
-        __STATE__.__.setters.busy = setBusy;
-        const update$busy = (value: any) => {
-            if(__STATE__.__.canUpdateStateByKey){
-                updateStateByKey('busy', value);
-                busy = value;
-            }
-        };
         __UPDATE_DATA_TRAIT__.user = (__next: any) => { user = __next; updateStateByKey('user', __next); };
         __UPDATE_DATA_TRAIT__.profileUrl = (__next: any) => { profileUrl = __next; updateStateByKey('profileUrl', __next); };
         __UPDATE_DATA_TRAIT__.passwordUrl = (__next: any) => { passwordUrl = __next; updateStateByKey('passwordUrl', __next); };
@@ -135,17 +102,9 @@ class ViewView extends View {
         const __VARIABLE_LIST__: any = ["user", "profileUrl", "passwordUrl", "csrf", "notice", "formErrors", "authUser"];
 
 
-        async function save(event: Event) {
-            if (busy) { event.preventDefault(); return; }
-            setBusy(true); setError('');
-            setError(await submitUserForm(event, profileUrl));
-            setBusy(false);
-        }
-
-
 
         this.__ctrl__.setUserDefinedConfig({
-            save
+
         });
 
         this.__ctrl__.setup({
@@ -160,10 +119,9 @@ class ViewView extends View {
             resources: [],
             commitConstructorData: function(this: ViewConfigThis) {
                 // Then update states from data
-                update$error('');
-                update$busy(false);
+
                 // Finally lock state updates
-                lockUpdateRealState();
+
             },
             updateVariableData: function(this: ViewConfigThis, data: any) {
                 // Update all variables first
@@ -178,7 +136,7 @@ class ViewView extends View {
                 // Re-derive CHỈ state phụ thuộc data — state literal của instance KHÔNG reset
 
                 // Finally lock state updates
-                lockUpdateRealState();
+
             },
             updateVariableItemData: function(this: ViewConfigThis, key: string, value: any) {
                 (this.data ??= {})[key] = value;
@@ -197,12 +155,13 @@ class ViewView extends View {
             let parentElement = this.parentElement;
             let parentReactive = null;
             const __sc1 = { classes: [{ type: 'static', value: "s5fc86222" }, { type: 'static', value: "y360-box" }, { type: 'static', value: "y360-box-body" }, { type: 'static', value: "user-panel" }] };
-            const __sc2 = { classes: [{ type: 'static', value: "s5fc86222" }], attrs: { "role": { type: 'static', value: "alert" } } };
+            const __sc2 = { classes: [{ type: 'static', value: "s5fc86222" }, { type: 'static', value: "y360-alert" }, { type: 'static', value: "y360-alert-error" }], attrs: { "role": { type: 'static', value: "alert" } } };
             const __sc3 = { classes: [{ type: 'static', value: "s5fc86222" }] };
             const __sc4 = { classes: [{ type: 'static', value: "s5fc86222" }], attrs: { "type": { type: 'static', value: "hidden" }, "name": { type: 'static', value: "_method" }, "value": { type: 'static', value: "PUT" } } };
-            const __sc5 = { classes: [{ type: 'static', value: "s5fc86222" }, { type: 'static', value: "y360-input" }], attrs: { "type": { type: 'static', value: "password" }, "name": { type: 'static', value: "current_password" }, "required": { type: 'static', value: true }, "autocomplete": { type: 'static', value: "current-password" } } };
-            const __sc6 = { classes: [{ type: 'static', value: "s5fc86222" }, { type: 'static', value: "y360-input" }], attrs: { "type": { type: 'static', value: "password" }, "name": { type: 'static', value: "password" }, "required": { type: 'static', value: true }, "minlength": { type: 'static', value: "12" }, "maxlength": { type: 'static', value: "255" }, "autocomplete": { type: 'static', value: "new-password" } } };
-            const __sc7 = { classes: [{ type: 'static', value: "s5fc86222" }, { type: 'static', value: "y360-input" }], attrs: { "type": { type: 'static', value: "password" }, "name": { type: 'static', value: "password_confirmation" }, "required": { type: 'static', value: true }, "autocomplete": { type: 'static', value: "new-password" } } };
+            const __sc5 = { classes: [{ type: 'static', value: "s5fc86222" }, { type: 'static', value: "y360-btn" }], attrs: { "type": { type: 'static', value: "submit" } } };
+            const __sc6 = { classes: [{ type: 'static', value: "s5fc86222" }, { type: 'static', value: "y360-input" }], attrs: { "type": { type: 'static', value: "password" }, "name": { type: 'static', value: "current_password" }, "required": { type: 'static', value: true }, "autocomplete": { type: 'static', value: "current-password" } } };
+            const __sc7 = { classes: [{ type: 'static', value: "s5fc86222" }, { type: 'static', value: "y360-input" }], attrs: { "type": { type: 'static', value: "password" }, "name": { type: 'static', value: "password" }, "required": { type: 'static', value: true }, "minlength": { type: 'static', value: "12" }, "maxlength": { type: 'static', value: "255" }, "autocomplete": { type: 'static', value: "new-password" } } };
+            const __sc8 = { classes: [{ type: 'static', value: "s5fc86222" }, { type: 'static', value: "y360-input" }], attrs: { "type": { type: 'static', value: "password" }, "name": { type: 'static', value: "password_confirmation" }, "required": { type: 'static', value: true }, "autocomplete": { type: 'static', value: "new-password" } } };
             this.block('block-content', 'content', (parentElement: any) => [
             this.text('        '),
             this.html(`scontent-1`, "section", parentElement,
@@ -210,15 +169,31 @@ class ViewView extends View {
                 (parentElement: any) => [
                 this.text('\n'),
                 this.text('            '),
-                this.reactive(`scontent-1l1`, "foreach", parentReactive, parentElement, ["formErrors"], (parentReactive: any, parentElement: any) => {
-                    return this.__foreach(formErrors, (formError: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
-                        this.html(`scontent-1l11-${__loopIdentity}`, "p", parentElement,
+                this.reactive(`scontent-1r1`, "if", parentReactive, parentElement, ["formErrors"], (parentReactive: any, parentElement: any) => {
+                    const reactiveContents = [];
+                    if (App.Helper.count(formErrors) > 0) {
+                        reactiveContents.push(
+                        this.html(`scontent-1r1k11`, "div", parentElement,
                             __sc2,
                             (parentElement: any) => [
-                            this.output(`scontent-1l11o1-${__loopIdentity}`, parentElement, true, [], (parentElement: any) => formError)
+                            this.text('\n'),
+                            this.text('                '),
+                            this.reactive(`scontent-1r1k11l1`, "foreach", parentReactive, parentElement, ["formErrors"], (parentReactive: any, parentElement: any) => {
+                                return this.__foreach(formErrors, (err: any, __loopKey: any, __loopIndex: any, __loop: any, __loopIdentity: any) => [
+                                    this.html(`scontent-1r1k11l11-${__loopIdentity}`, "div", parentElement,
+                                        __sc3,
+                                        (parentElement: any) => [
+                                        this.output(`scontent-1r1k11l11o1-${__loopIdentity}`, parentElement, true, [], (parentElement: any) => err)
+                                        ]),
+                                    this.text('\n')
+                                ], undefined, true, "block-content-section-1-rc-if-1-case_1-div-1-foreach-1", 1, [])
+                            }),
+                            this.text('            ')
                             ]),
                         this.text('\n')
-                    ], undefined, true, "block-content-section-1-foreach-1", 1, [])
+                        );
+                    }
+                    return reactiveContents;
                 }),
                 this.text('            '),
                 this.html(`scontent-11`, "h1", parentElement,
@@ -227,25 +202,10 @@ class ViewView extends View {
                     this.text(String(App.Helper.trans('site.profile.heading') ?? ''))
                     ]),
                 this.text('\n'),
-                this.text('            '),
-                this.reactive(`scontent-1r2`, "if", parentReactive, parentElement, ["error"], (parentReactive: any, parentElement: any) => {
-                    const reactiveContents = [];
-                    if (error !== '') {
-                        reactiveContents.push(
-                        this.html(`scontent-1r2k11`, "p", parentElement,
-                            __sc2,
-                            (parentElement: any) => [
-                            this.output(`scontent-1r2k11o1`, parentElement, true, ["error"], (parentElement: any) => error)
-                            ]),
-                        this.text('\n')
-                        );
-                    }
-                    return reactiveContents;
-                }),
                 this.text('\n'),
                 this.text('            '),
                 this.html(`scontent-12`, "form", parentElement,
-                    { classes: [{ type: 'static', value: "s5fc86222" }], attrs: { "method": { type: 'static', value: "post" }, "action": { type: 'binding', value: profileUrl, factory: () => profileUrl, stateKeys: ["profileUrl"] } }, events: { submit: [{"handler":"save","params":[(event: any) => event]}] } },
+                    { classes: [{ type: 'static', value: "s5fc86222" }], attrs: { "method": { type: 'static', value: "post" }, "action": { type: 'binding', value: profileUrl, factory: () => profileUrl, stateKeys: ["profileUrl"] } } },
                     (parentElement: any) => [
                     this.text('\n'),
                     this.text('                '),
@@ -272,7 +232,7 @@ class ViewView extends View {
                     this.text('\n'),
                     this.text('                '),
                     this.html(`scontent-125`, "button", parentElement,
-                        { classes: [{ type: 'static', value: "s5fc86222" }, { type: 'static', value: "y360-btn" }], attrs: { "type": { type: 'static', value: "submit" } }, props: { "disabled": { type: 'binding', factory: () => busy, stateKeys: ["busy"] } } },
+                        __sc5,
                         (parentElement: any) => [
                         this.text(String(App.Helper.trans('site.profile.save_profile') ?? ''))
                         ]),
@@ -289,7 +249,7 @@ class ViewView extends View {
                 this.text('\n'),
                 this.text('            '),
                 this.html(`scontent-14`, "form", parentElement,
-                    { classes: [{ type: 'static', value: "s5fc86222" }], attrs: { "method": { type: 'static', value: "post" }, "action": { type: 'binding', value: passwordUrl, factory: () => passwordUrl, stateKeys: ["passwordUrl"] } }, events: { submit: [{"handler":"save","params":[(event: any) => event]}] } },
+                    { classes: [{ type: 'static', value: "s5fc86222" }], attrs: { "method": { type: 'static', value: "post" }, "action": { type: 'binding', value: passwordUrl, factory: () => passwordUrl, stateKeys: ["passwordUrl"] } } },
                     (parentElement: any) => [
                     this.text('\n'),
                     this.text('                '),
@@ -303,7 +263,7 @@ class ViewView extends View {
                         __sc3,
                         (parentElement: any) => [
                         this.text(String(App.Helper.trans('site.profile.current_password') ?? '')),
-                        this.html(`scontent-1431`, "input", parentElement, __sc5)
+                        this.html(`scontent-1431`, "input", parentElement, __sc6)
                         ]),
                     this.text('\n'),
                     this.text('                '),
@@ -311,7 +271,7 @@ class ViewView extends View {
                         __sc3,
                         (parentElement: any) => [
                         this.text(String(App.Helper.trans('site.profile.new_password') ?? '')),
-                        this.html(`scontent-1441`, "input", parentElement, __sc6)
+                        this.html(`scontent-1441`, "input", parentElement, __sc7)
                         ]),
                     this.text('\n'),
                     this.text('                '),
@@ -319,12 +279,12 @@ class ViewView extends View {
                         __sc3,
                         (parentElement: any) => [
                         this.text(String(App.Helper.trans('site.profile.confirm_password') ?? '')),
-                        this.html(`scontent-1451`, "input", parentElement, __sc7)
+                        this.html(`scontent-1451`, "input", parentElement, __sc8)
                         ]),
                     this.text('\n'),
                     this.text('                '),
                     this.html(`scontent-146`, "button", parentElement,
-                        { classes: [{ type: 'static', value: "s5fc86222" }, { type: 'static', value: "y360-btn" }], attrs: { "type": { type: 'static', value: "submit" } }, props: { "disabled": { type: 'binding', factory: () => busy, stateKeys: ["busy"] } } },
+                        __sc5,
                         (parentElement: any) => [
                         this.text(String(App.Helper.trans('site.profile.save_password') ?? ''))
                         ]),

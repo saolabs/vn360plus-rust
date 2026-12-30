@@ -1,6 +1,6 @@
 //! Trang tài khoản `/users/profile` (view .sao gốc `profile/account`): tên hiển thị, email, đổi mật khẩu.
-//! Form gửi bằng `fetch` (Accept: application/json, `_method` PUT trong FormData) rồi chuyển về trang; lỗi trả 422 `{errors}`
-//! cho `UserForms.ts` hiển thị. Gửi form thường (không JS) thì chuyển hướng về trang kèm thông báo/lỗi.
+//! Form gửi thường (`_method` PUT) như mọi form của web: chuyển hướng về trang kèm thông báo (`notice`) hoặc lỗi (`formErrors`).
+//! Yêu cầu có `Accept: application/json` nhận `{message}` hoặc 422 `{errors}`.
 use laravel::auth::Authenticated;
 use laravel::http::{IntoResponse, Json, Redirect};
 use laravel::prelude::*;
@@ -20,7 +20,7 @@ fn wants_json(request: &Request) -> bool {
 }
 
 fn done(request: &Request, session: &Session, message: &str) -> Response {
-    // cả đường JSON (form tự gửi rồi tải lại trang) cũng flash, để trang sau hiện toast
+    // cả đường JSON cũng flash, để trang mở sau đó hiện toast
     session.flash("status", message);
     if wants_json(request) {
         return Json(json!({ "message": message })).into_response();
