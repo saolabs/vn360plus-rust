@@ -14,7 +14,7 @@
         "lib": ["ESNext", "DOM", "DOM.Iterable"],
         "paths": {
             "@saolabs/client": ["./node_modules/@saolabs/client"],
-            "@/*": ["./resources/saola/_app/*"],
+            "@common/*": ["./resources/saola/_common/*"],
             "@sao/admin/*": ["./.saola-admin/resources/saola/admin/*"],
             "@sao/*": ["./resources/saola/*"],
             "@app/*": ["./resources/saola/app/*"],

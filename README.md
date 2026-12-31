@@ -106,7 +106,7 @@ vn360plus-rust/
 ├── resources/
 │   ├── saola/                   # Nguồn giao diện & tài nguyên Saola (.sao, TypeScript, CSS, ảnh, font, âm thanh)
 │   │   ├── assets/              # Tài nguyên dùng chung (css/app.css…)
-│   │   ├── _app/                # Hệ thống dùng chung giữa mọi context (@ / @sao/_app)
+│   │   ├── _common/             # Hệ thống dùng chung giữa mọi context (@common)
 │   │   ├── web/                 # Context web: manifest, app/, assets/, themes/default/{views,assets} (@web)
 │   │   └── admin/               # Context admin: manifest, app/, assets/, themes/classic/views/**/*.sao (@admin)
 │   ├── js/

@@ -3,7 +3,7 @@ import '@sao/assets/css/app.css';
 import '../saola/admin/assets/css/admin-project.css';
 import * as SaolaRuntime from '@saolabs/client';
 import { App, app, bootBundles, mergeBundles } from '@saolabs/client';
-import sharedBundle from '@sao/_app/bootstrap';
+import sharedBundle from '@common/bootstrap';
 import contextBundle from '@sao/web/app/bootstrap';
 // Theme của khu quản trị (classic | material) — phải trùng `defaultTheme` trong resources/saola/admin/context.manifest.json.
 import adminBundle from '@sao/admin/themes/material/app/bundle';
