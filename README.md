@@ -39,7 +39,7 @@
 | Thành phần | Phiên bản | Vai trò trong dự án |
 |---|---|---|
 | **`laravel-rust`** | 0.2.0 | Nền tảng ứng dụng Rust: routing, ORM/migrations PostgreSQL, auth/session/CSRF, queue, mail, events, cache Redis và WebSocket broadcasting (`reverb`). |
-| **`saola-compiler` (`rust-saoc`)** | 0.0.2 | Biên dịch nguồn `.sao` một lần qua Saola IR ra đồng thời class view TypeScript (`resources/js/saola/**`) và template MiniJinja SSR gắn hydration markers (`resources/views/**`). |
+| **`saola-compiler` (`rust-saoc`)** | 0.0.28 | Biên dịch nguồn `.sao` một lần qua Saola IR ra đồng thời class view TypeScript (`resources/js/saola/**`) và template MiniJinja SSR gắn hydration markers (`resources/views/**`). |
 | **`saola-kit`** | 0.3.0 | Lõi đa context (`ContextSpec`, `SharedRouteIndex`), phong bì JSON SPA (`Envelope` `{ data, view, auth }`), hợp đồng SSR `SSR_HELPERS`, xác thực Bearer `SanctumGuard`, đa ngôn ngữ `ClientCatalogs` và runtime SMTP. |
 | **`saola-permission`** | 0.2.0 | Phân quyền RBAC theo phạm vi (`context` + `module_path` + `operation`), mã băm `scope_key` SHA-256 và cache 2 tầng với khóa chủ thể `UUID`. |
 | **`saola-admin`** | 0.2.2 | Quản lý schema & kho cài đặt đa ngôn ngữ (`SettingsRegistry`, `SettingsStore` cho `__site`, SEO, thương hiệu, PWA, mã nhúng, chế độ bảo trì), giao diện admin Classic/Material, media, ngôn ngữ và engine trang danh sách/biểu mẫu. |
